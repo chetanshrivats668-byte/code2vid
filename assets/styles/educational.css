@@ -1,0 +1,24 @@
+/* code2vid style: educational — high legibility, clear labels, calm motion, generous type. */
+:root {
+  --bg: #0f1622;
+  --surface: #172233;
+  --ink: #f2f6fb;
+  --muted: #a9b8cc;
+  --accent: #4ade80;
+  --accent-2: #60a5fa;
+  --accent-3: #fbbf24;
+  --line: #26344a;
+  --font-display: "Segoe UI", Arial, sans-serif;
+  --font-text: "Segoe UI", Arial, sans-serif;
+  --radius: 16px;
+  --stroke: 2px;
+  --grain: 0.015;
+  --vignette: 0.08;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-enter: 0.6s;
+  --dur-exit: 0.3s;
+  --tracking-display: -0.01em;
+  --tracking-label: 0.1em;
+}

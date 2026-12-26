@@ -1,0 +1,51 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>fixture components</title>
+<style>
+  html, body { margin: 0; width: 1080px; height: 1350px; overflow: hidden; background: #0b0e14; }
+  #stage { position: relative; width: 1080px; height: 1350px; overflow: hidden;
+    background: #0b0e14; font-family: "Segoe UI", Arial, sans-serif; color: #f4f1ea; }
+  canvas { position: absolute; inset: 0; }
+  #bg { z-index: 0; }
+  #fx { z-index: 1; }
+  #chart { position: absolute; left: 90px; top: 760px; width: 900px; height: 420px; z-index: 2; }
+  #grain { z-index: 5; pointer-events: none; }
+  #head { position: absolute; left: 90px; top: 150px; z-index: 3; font-size: 104px; font-weight: 800;
+    line-height: 1.0; letter-spacing: -.035em; margin: 0; }
+  #sub { position: absolute; left: 94px; top: 420px; z-index: 3; font-size: 34px; color: #aab3c2; }
+</style></head>
+<body>
+  <div id="stage">
+    <canvas id="bg" width="1080" height="1350"></canvas>
+    <canvas id="fx" width="1080" height="1350"></canvas>
+    <h1 id="head">Built from<br>components.</h1>
+    <p id="sub">timeline · particles · grain · kinetic-type · charts</p>
+    <canvas id="chart" width="900" height="420"></canvas>
+    <canvas id="grain" width="1080" height="1350"></canvas>
+  </div>
+<script src="/__skill__/components/timeline.js"></script>
+<script src="/__skill__/components/backgrounds.js"></script>
+<script src="/__skill__/components/particles.js"></script>
+<script src="/__skill__/components/grain.js"></script>
+<script src="/__skill__/components/kinetic-type.js"></script>
+<script src="/__skill__/components/charts.js"></script>
+<script>
+  const { seg, ease } = C2V.core;
+  const DURATION = 2;
+  const bg = C2V.background({ canvas: '#bg', kind: 'aurora', colors: ['#1b3a5c', '#0b0e14', '#d6ff3f'], seed: 4 });
+  const fx = C2V.particles({ canvas: '#fx', count: 90, seed: 7, color: '#d6ff3f', opacity: [0.1, 0.6], size: [1, 3.5] });
+  const grain = C2V.grain({ canvas: '#grain', amount: 0.03, seed: 3 });
+  const chart = C2V.chart({ canvas: '#chart', kind: 'bar', data: [18, 32, 26, 44, 38],
+    labels: ['Q1', 'Q2', 'Q3', 'Q4', 'Q5'], color: '#d6ff3f', color2: '#4aa8ff', axis: '#2a3345' });
+  const reveal = C2V.kinetic.maskReveal('#head');
+
+  window.__seek = (ms) => {
+    const t = ms / 1000;
+    bg.draw(t);
+    fx.draw(t);
+    grain.draw(t);
+    reveal(t, 0.2, 0.8, 0.1);
+    document.querySelector('#sub').style.opacity = String(ease.outExpo(seg(t, 0.9, 1.5)));
+    chart.draw(t, 0.6, 1.0);
+  };
+  window.__seek(0);
+</script></body></html>

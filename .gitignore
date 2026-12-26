@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Render scratch
+frames/
+keys/
+*.cache/
+.cache/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+
+# Local outputs (examples/ and benchmarks/ keep their committed previews)
+/tmp/
+/out/
+benchmarks/results/output/

@@ -1,0 +1,85 @@
+# Changelog
+
+All notable changes to code2vid. Format follows [Keep a Changelog](https://keepachangelog.com/).
+
+## [2.0.0] — 2026-12-26
+
+The "professional production" release: automated QA, a component library, a style system,
+design references, examples, benchmarks and a hardened renderer.
+
+### Added — renderer (`scripts/render_html.py`)
+- **Security**: virtual origin (`http://code2vid.local/`) with a request interceptor that serves
+  only the scene folder, the skill's `assets/` (`/__skill__/...`) and `--asset-root`; external
+  requests are aborted and reported; `--allow-net` opt-in.
+- **Reliability**: `pageerror` / `console.error` capture, missing-asset detection, `--strict`,
+  structured error codes (`E_BAD_ARGS`, `E_NO_PLAYWRIGHT`, `E_NO_BROWSER`, `E_NO_FFMPEG`,
+  `E_FFMPEG_FAIL`, `E_NO_SEEK`, `E_PAGE_ERROR`, `E_NO_PILLOW`), exit codes 0/1/2.
+- **Determinism**: `--force-color-profile=srgb`, `--font-render-hinting=none`, `--disable-lcd-text`,
+  `--enable-unsafe-swiftshader`; SVG SMIL seeking; single round-trip seek.
+- **Performance**: `--workers N|auto` parallel frame rendering (measured 3.49x at 4 workers),
+  `--cache-dir` frame reuse keyed by scene content + params + asset mtimes, `--quiet`.
+- **Quality**: `--mode fast|balanced|professional|cinematic`, `--supersample N`, `--motion-blur N`
+  (180-degree shutter), `--key-frames DIR --key-times`, `--sheet-cols`, `--sheet-width`.
+- **Outputs**: `.webm` (VP9, optional alpha) and `.gif` in addition to `.mp4`; `--transparent` for
+  PNG stills and WebM video.
+- **Audio**: repeatable `--audio` (mixed with `amix`), `--audio-fade-in`, `--audio-fade-out`,
+  `--audio-delay`, `--audio-gain`, `--loudnorm`.
+- **Limits**: `--max-pixels`, `--max-frames`, `--frame-timeout`, validated ranges for
+  width/height/fps/crf/scale/supersample/motion-blur/quality.
+- **Metadata**: `--metadata PATH` and `--json` (version, scene hash, params, timings, probe,
+  page info, errors).
+- `--gpu` opt-in hardware rasterization with software fallback; `--browser-path`, `--ffprobe`.
+
+### Added — QA (`scripts/qa_check.py`)
+- Objective checks: text off-canvas, clipped, too small, overlapping, 9:16 safe area, **measured
+  WCAG contrast against the real backdrop**, blank frames, frozen frames, "nothing moves",
+  determinism, JS errors, missing assets, blocked network, output dimensions/duration/fps/codec/
+  pix_fmt/audio.
+- `--json`, `--strict`, `--no-contrast`, `--times`, `--duration`, `--samples`, fix hints per issue.
+
+### Added — components (`assets/components/`, 20 modules)
+`timeline, particles, backgrounds, gradient-mesh, grain, glow, lighting, glass, kinetic-type,
+charts, infographics, morph, camera, transitions, parallax, physics, product, math, textures,
+diagrams` — dependency-free, seeded, pure functions of time.
+
+### Added — styles (`assets/styles/`, 18 presets + `references/styles.md`)
+`minimalist, cinematic, editorial, documentary, premium-product, futuristic, retro, pixel-art,
+hand-drawn, flat-illustration, isometric, educational, motion-graphics, brutalist, corporate,
+abstract, luxury, procedural-3d`.
+
+### Added — design references (`references/design/`, 20 files)
+typography, color, composition, grid-spacing, branding, cinematography, lighting,
+animation-principles, motion-graphics, storyboarding, graphics-2d-3d, data-visualization,
+educational-animation, character-animation, product-ads, generative-art, shaders-vfx,
+sound-design, accessibility, visual-quality.
+
+### Added — docs and infrastructure
+- `SKILL.md` rewritten around an explicit 11-step workflow with progressive disclosure.
+- `README.md`, `CHANGELOG.md`, `requirements.txt`, `.gitignore`, `references/quality-modes.md`,
+  `references/security.md`, `references/platform-notes.md`, `references/agent-compatibility.md`,
+  `references/components.md`, `assets/scene.html` starter.
+- `tests/` — 42 integration tests (renderer + QA) and fixtures.
+- `.github/workflows/ci.yml` — Ubuntu/Windows/macOS matrix.
+- `scripts/package_skill.py` — rebuilds `code2vid.skill`.
+- 10 rendered demos; `benchmarks/` — 22 tasks, rubric, harness, measured results.
+
+### Fixed
+- Frames were deleted on ffmpeg failure while the error message claimed they were kept.
+- `probe_duration` ignored its `ffmpeg` argument and never requested `codec_type`.
+- Audio was hard-cut at the video end (audible click); now faded out by default.
+- Video output was `yuvj420p` (full-range) instead of `yuv420p`; now converted to limited-range
+  BT.709.
+- Contact-sheet font was Windows-only; now falls back across platforms.
+- No bounds validation on width/height/fps/crf/duration (a typo could OOM or run for hours).
+- JS exceptions were silently ignored and reported as `OK`.
+- Two round-trips per frame (`seek` + `rAF`) collapsed into one.
+
+### Changed
+- `--scale` default for stills remains 2; video remains scale 1.
+- `--crf`, `--preset`, `--frame-quality`, `--frame-format`, `--supersample`, `--motion-blur`,
+  `--workers` now default from `--mode` when not passed explicitly.
+
+## [1.0.0] — earlier
+
+Initial skill: `SKILL.md`, `references/quality-playbook.md`, `references/render-recipes.md`,
+`references/qa-checklist.md`, `scripts/render_html.py` (still + MP4, contact sheet, audio mux).

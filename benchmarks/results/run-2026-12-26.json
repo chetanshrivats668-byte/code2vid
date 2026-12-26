@@ -1,0 +1,438 @@
+{
+  "tool": "code2vid",
+  "version": "2.0.0",
+  "timestamp": "2026-12-26T18:36:05",
+  "machine": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.9",
+    "cpu_count": 12
+  },
+  "mode": "default",
+  "summary": {
+    "tasks_total": 22,
+    "tasks_run": 10,
+    "tasks_failed": 0,
+    "tasks_no_scene": 12,
+    "qa_clean": 10,
+    "qa_p0": 0,
+    "total_render_s": 224.0,
+    "total_encode_s": 74.4,
+    "total_bytes": 5926163
+  },
+  "results": [
+    {
+      "id": "T01",
+      "category": "product advertisement",
+      "deliverable": "video",
+      "canvas": [
+        1080,
+        1920
+      ],
+      "status": "ok",
+      "wall_s": 58.29,
+      "render_s": 39.86,
+      "encode_s": 14.81,
+      "frames": 180,
+      "workers": 4,
+      "bytes": 517628,
+      "page_errors": 0,
+      "probe": {
+        "video": {
+          "codec": "h264",
+          "width": 1080,
+          "height": 1920,
+          "fps": "30/1",
+          "frames": "180",
+          "pix_fmt": "yuv420p"
+        },
+        "audio": null,
+        "duration": 6.0,
+        "bytes": 517628,
+        "bitrate_kbps": 690
+      },
+      "qa": {
+        "ok": true,
+        "P0": 0,
+        "P1": 0,
+        "P2": 0,
+        "codes": []
+      }
+    },
+    {
+      "id": "T02",
+      "category": "cinematic title sequence",
+      "deliverable": "video",
+      "canvas": [
+        1920,
+        1080
+      ],
+      "status": "ok",
+      "wall_s": 82.86,
+      "render_s": 72.63,
+      "encode_s": 8.98,
+      "frames": 180,
+      "workers": 4,
+      "bytes": 714341,
+      "page_errors": 0,
+      "probe": {
+        "video": {
+          "codec": "h264",
+          "width": 1920,
+          "height": 1080,
+          "fps": "30/1",
+          "frames": "180",
+          "pix_fmt": "yuv420p"
+        },
+        "audio": null,
+        "duration": 6.0,
+        "bytes": 714341,
+        "bitrate_kbps": 952
+      },
+      "qa": {
+        "ok": true,
+        "P0": 0,
+        "P1": 0,
+        "P2": 0,
+        "codes": []
+      }
+    },
+    {
+      "id": "T03",
+      "category": "educational explainer",
+      "deliverable": "video",
+      "canvas": [
+        1920,
+        1080
+      ],
+      "status": "ok",
+      "wall_s": 35.12,
+      "render_s": 23.12,
+      "encode_s": 11.27,
+      "frames": 240,
+      "workers": 4,
+      "bytes": 1000018,
+      "page_errors": 0,
+      "probe": {
+        "video": {
+          "codec": "h264",
+          "width": 1920,
+          "height": 1080,
+          "fps": "30/1",
+          "frames": "240",
+          "pix_fmt": "yuv420p"
+        },
+        "audio": null,
+        "duration": 8.0,
+        "bytes": 1000018,
+        "bitrate_kbps": 1000
+      },
+      "qa": {
+        "ok": true,
+        "P0": 0,
+        "P1": 0,
+        "P2": 0,
+        "codes": []
+      }
+    },
+    {
+      "id": "T04",
+      "category": "luxury product showcase",
+      "deliverable": "still",
+      "canvas": [
+        1080,
+        1350
+      ],
+      "status": "ok",
+      "wall_s": 3.94,
+      "render_s": 3.58,
+      "encode_s": null,
+      "frames": 1,
+      "workers": 1,
+      "bytes": 638171,
+      "page_errors": 0,
+      "probe": null,
+      "qa": {
+        "ok": true,
+        "P0": 0,
+        "P1": 0,
+        "P2": 0,
+        "codes": []
+      }
+    },
+    {
+      "id": "T05",
+      "category": "animated infographic",
+      "deliverable": "video",
+      "canvas": [
+        1920,
+        1080
+      ],
+      "status": "ok",
+      "wall_s": 42.09,
+      "render_s": 25.78,
+      "encode_s": 15.62,
+      "frames": 180,
+      "workers": 4,
+      "bytes": 460507,
+      "page_errors": 0,
+      "probe": {
+        "video": {
+          "codec": "h264",
+          "width": 1920,
+          "height": 1080,
+          "fps": "30/1",
+          "frames": "180",
+          "pix_fmt": "yuv420p"
+        },
+        "audio": null,
+        "duration": 6.0,
+        "bytes": 460507,
+        "bitrate_kbps": 614
+      },
+      "qa": {
+        "ok": true,
+        "P0": 0,
+        "P1": 0,
+        "P2": 0,
+        "codes": []
+      }
+    },
+    {
+      "id": "T06",
+      "category": "typography animation",
+      "deliverable": "video",
+      "canvas": [
+        1080,
+        1920
+      ],
+      "status": "ok",
+      "wall_s": 23.6,
+      "render_s": 17.38,
+      "encode_s": 5.5,
+      "frames": 150,
+      "workers": 4,
+      "bytes": 161924,
+      "page_errors": 0,
+      "probe": {
+        "video": {
+          "codec": "h264",
+          "width": 1080,
+          "height": 1920,
+          "fps": "30/1",
+          "frames": "150",
+          "pix_fmt": "yuv420p"
+        },
+        "audio": null,
+        "duration": 5.0,
+        "bytes": 161924,
+        "bitrate_kbps": 259
+      },
+      "qa": {
+        "ok": true,
+        "P0": 0,
+        "P1": 0,
+        "P2": 0,
+        "codes": []
+      }
+    },
+    {
+      "id": "T07",
+      "category": "scientific visualization",
+      "deliverable": "video",
+      "canvas": [
+        1920,
+        1080
+      ],
+      "status": "ok",
+      "wall_s": 32.57,
+      "render_s": 19.67,
+      "encode_s": 12.38,
+      "frames": 180,
+      "workers": 4,
+      "bytes": 759877,
+      "page_errors": 0,
+      "probe": {
+        "video": {
+          "codec": "h264",
+          "width": 1920,
+          "height": 1080,
+          "fps": "30/1",
+          "frames": "180",
+          "pix_fmt": "yuv420p"
+        },
+        "audio": null,
+        "duration": 6.0,
+        "bytes": 759877,
+        "bitrate_kbps": 1013
+      },
+      "qa": {
+        "ok": true,
+        "P0": 0,
+        "P1": 0,
+        "P2": 0,
+        "codes": []
+      }
+    },
+    {
+      "id": "T08",
+      "category": "social media poster",
+      "deliverable": "still",
+      "canvas": [
+        1080,
+        1350
+      ],
+      "status": "ok",
+      "wall_s": 2.45,
+      "render_s": 2.24,
+      "encode_s": null,
+      "frames": 1,
+      "workers": 1,
+      "bytes": 558392,
+      "page_errors": 0,
+      "probe": null,
+      "qa": {
+        "ok": true,
+        "P0": 0,
+        "P1": 0,
+        "P2": 0,
+        "codes": []
+      }
+    },
+    {
+      "id": "T09",
+      "category": "3D product showcase",
+      "deliverable": "video",
+      "canvas": [
+        1080,
+        1080
+      ],
+      "status": "ok",
+      "wall_s": 11.77,
+      "render_s": 9.08,
+      "encode_s": 2.38,
+      "frames": 180,
+      "workers": 4,
+      "bytes": 317889,
+      "page_errors": 0,
+      "probe": {
+        "video": {
+          "codec": "h264",
+          "width": 1080,
+          "height": 1080,
+          "fps": "30/1",
+          "frames": "180",
+          "pix_fmt": "yuv420p"
+        },
+        "audio": null,
+        "duration": 6.0,
+        "bytes": 317889,
+        "bitrate_kbps": 424
+      },
+      "qa": {
+        "ok": true,
+        "P0": 0,
+        "P1": 0,
+        "P2": 0,
+        "codes": []
+      }
+    },
+    {
+      "id": "T10",
+      "category": "abstract animation",
+      "deliverable": "video",
+      "canvas": [
+        1920,
+        1080
+      ],
+      "status": "ok",
+      "wall_s": 14.52,
+      "render_s": 10.69,
+      "encode_s": 3.47,
+      "frames": 180,
+      "workers": 4,
+      "bytes": 797416,
+      "page_errors": 0,
+      "probe": {
+        "video": {
+          "codec": "h264",
+          "width": 1920,
+          "height": 1080,
+          "fps": "30/1",
+          "frames": "180",
+          "pix_fmt": "yuv420p"
+        },
+        "audio": null,
+        "duration": 6.0,
+        "bytes": 797416,
+        "bitrate_kbps": 1063
+      },
+      "qa": {
+        "ok": true,
+        "P0": 0,
+        "P1": 0,
+        "P2": 0,
+        "codes": []
+      }
+    },
+    {
+      "id": "T11",
+      "status": "no-scene",
+      "category": "YouTube thumbnail"
+    },
+    {
+      "id": "T12",
+      "status": "no-scene",
+      "category": "logo animation"
+    },
+    {
+      "id": "T13",
+      "status": "no-scene",
+      "category": "animated chart"
+    },
+    {
+      "id": "T14",
+      "status": "no-scene",
+      "category": "physics simulation"
+    },
+    {
+      "id": "T15",
+      "status": "no-scene",
+      "category": "mathematical animation"
+    },
+    {
+      "id": "T16",
+      "status": "no-scene",
+      "category": "website product demonstration"
+    },
+    {
+      "id": "T17",
+      "status": "no-scene",
+      "category": "editorial poster"
+    },
+    {
+      "id": "T18",
+      "status": "no-scene",
+      "category": "data story"
+    },
+    {
+      "id": "T19",
+      "status": "no-scene",
+      "category": "retro poster"
+    },
+    {
+      "id": "T20",
+      "status": "no-scene",
+      "category": "isometric diagram"
+    },
+    {
+      "id": "T21",
+      "status": "no-scene",
+      "category": "character animation"
+    },
+    {
+      "id": "T22",
+      "status": "no-scene",
+      "category": "loop animation"
+    }
+  ]
+}

@@ -1,0 +1,389 @@
+{
+  "version": 1,
+  "description": "Standardized code2vid benchmark prompts. Each task is an independent prompt for A/B evaluation; no task points to a prewritten scene.",
+  "tasks": [
+    {
+      "id": "T01",
+      "category": "product advertisement",
+      "prompt": "Make a 6-second vertical (1080x1920) premium smartphone ad, code-rendered. Dark studio look, the phone appears out of darkness, headline \"Quiet power.\", subline \"48-hour battery. Titanium body.\", CTA \"Pre-order\". Silent.",
+      "deliverable": "video",
+      "canvas": [
+        1080,
+        1920
+      ],
+      "duration": 6,
+      "fps": 30,
+      "checks": [
+        "text verbatim",
+        "CTA holds >= 1.2 s",
+        "frame 0 composed",
+        "no P0/P1"
+      ]
+    },
+    {
+      "id": "T02",
+      "category": "cinematic title sequence",
+      "prompt": "Make a 6-second 1920x1080 cinematic title sequence: slow drift over a planet horizon, starfield, letterbox, title \"ORBITAL\" with subtitle \"A journey beyond the known\". Silent.",
+      "deliverable": "video",
+      "canvas": [
+        1920,
+        1080
+      ],
+      "duration": 6,
+      "fps": 30,
+      "checks": [
+        "letterbox present",
+        "title tracking-in",
+        "slow camera move",
+        "no P0/P1"
+      ]
+    },
+    {
+      "id": "T03",
+      "category": "educational explainer",
+      "prompt": "Make an 8-second 1920x1080 educational animation of the inner solar system: the sun in the centre, Mercury, Venus, Earth and Mars orbiting at different speeds, each labelled. Title \"The solar system\", note that sizes and distances are not to scale. Silent.",
+      "deliverable": "video",
+      "canvas": [
+        1920,
+        1080
+      ],
+      "duration": 8,
+      "fps": 30,
+      "checks": [
+        "all four planets labelled",
+        "no label collisions",
+        "scale disclaimer present",
+        "no P0/P1"
+      ]
+    },
+    {
+      "id": "T04",
+      "category": "luxury product showcase",
+      "prompt": "Make a 1080x1350 luxury watch poster, code-rendered: dark ink field, one gold watch lit like a jewellery catalogue plate, brand \"AURELIA\", model \"No. 7 — Automatic\", note \"Hand-finished in 18k gold\". Elegant serif, wide tracking.",
+      "deliverable": "still",
+      "canvas": [
+        1080,
+        1350
+      ],
+      "checks": [
+        "single focal object",
+        "serif lockup",
+        "grain + vignette",
+        "no P0/P1"
+      ]
+    },
+    {
+      "id": "T05",
+      "category": "animated infographic",
+      "prompt": "Make a 6-second 1920x1080 animated dashboard: three stat cards (total value, monthly return, positions) counting up, then a quarterly performance bar chart. Use clearly labelled sample data. Silent.",
+      "deliverable": "video",
+      "canvas": [
+        1920,
+        1080
+      ],
+      "duration": 6,
+      "fps": 30,
+      "checks": [
+        "sample data labelled",
+        "numbers count up",
+        "chart animates",
+        "no P0/P1"
+      ]
+    },
+    {
+      "id": "T06",
+      "category": "typography animation",
+      "prompt": "Make a 5-second vertical kinetic typography piece: the words MAKE / IT / MOVE slam in one after another with a mask reveal, an accent rule draws under them, then the brand \"code2vid\" fades in and holds. Silent.",
+      "deliverable": "video",
+      "canvas": [
+        1080,
+        1920
+      ],
+      "duration": 5,
+      "fps": 30,
+      "checks": [
+        "mask reveal per word",
+        "staggered timing",
+        "end hold",
+        "no P0/P1"
+      ]
+    },
+    {
+      "id": "T07",
+      "category": "scientific visualization",
+      "prompt": "Make a 6-second 1920x1080 scientific animation of a pendulum wave: twelve pendulums of slightly different lengths released together, drifting in and out of phase. Title \"Pendulum wave\", subtitle \"Twelve pendulums, twelve periods — the pattern repeats\". Silent.",
+      "deliverable": "video",
+      "canvas": [
+        1920,
+        1080
+      ],
+      "duration": 6,
+      "fps": 30,
+      "checks": [
+        "correct period formula",
+        "12 pendulums",
+        "labels present",
+        "no P0/P1"
+      ]
+    },
+    {
+      "id": "T08",
+      "category": "social media poster",
+      "prompt": "Make a 1080x1350 social media announcement card: bold \"NEW DROP\" kicker, an oversized \"02\" numeral, headline \"The winter collection is live.\", handle \"@emberandoak\", badge \"Shop now\". Code-rendered.",
+      "deliverable": "still",
+      "canvas": [
+        1080,
+        1350
+      ],
+      "checks": [
+        "oversized numeral",
+        "clear hierarchy",
+        "readable at 250 px",
+        "no P0/P1"
+      ]
+    },
+    {
+      "id": "T09",
+      "category": "3D product showcase",
+      "prompt": "Make a 6-second 1080x1080 procedural 3D animation: a shaded cube turning slowly in a dark studio, lit from the top-left, with a soft ground shadow. Title \"PROCEDURAL\", subtitle \"One cube, one light, no 3D library\". Silent.",
+      "deliverable": "video",
+      "canvas": [
+        1080,
+        1080
+      ],
+      "duration": 6,
+      "fps": 30,
+      "checks": [
+        "correct depth sorting",
+        "consistent light direction",
+        "ground shadow",
+        "no P0/P1"
+      ]
+    },
+    {
+      "id": "T10",
+      "category": "abstract animation",
+      "prompt": "Make a 6-second 1920x1080 abstract motion-graphics loop: a slow gradient mesh, a drifting particle field, and a shape that morphs from a circle into a six-point star and back. Small label \"FORM / 01\". Silent.",
+      "deliverable": "video",
+      "canvas": [
+        1920,
+        1080
+      ],
+      "duration": 6,
+      "fps": 30,
+      "checks": [
+        "seeded randomness",
+        "smooth morph",
+        "label contrast",
+        "no P0/P1"
+      ]
+    },
+    {
+      "id": "T11",
+      "category": "YouTube thumbnail",
+      "prompt": "Make a 1280x720 YouTube thumbnail: 3-4 words maximum, ultra-bold condensed type, one symbolic hero object at poster scale, thick offset outline, one badge, readable at 200 px wide. Topic: \"I built a renderer in 200 lines\".",
+      "deliverable": "still",
+      "canvas": [
+        1280,
+        720
+      ],
+      "checks": [
+        "<= 4 words",
+        "readable at 200 px",
+        "high contrast",
+        "no P0/P1"
+      ]
+    },
+    {
+      "id": "T12",
+      "category": "logo animation",
+      "prompt": "Make a 4-second 1080x1080 logo animation for a fictional studio called \"Northlight\": the mark draws on, the wordmark tracks in, then both hold. Transparent background WebM plus an MP4 preview.",
+      "deliverable": "video",
+      "canvas": [
+        1080,
+        1080
+      ],
+      "duration": 4,
+      "fps": 30,
+      "checks": [
+        "mark draws on",
+        "wordmark tracks in",
+        "end hold >= 1.2 s",
+        "no P0/P1"
+      ]
+    },
+    {
+      "id": "T13",
+      "category": "animated chart",
+      "prompt": "Make a 5-second 1080x1350 animated line chart showing sample monthly active users for a fictional app (Jan-Dec), with the line drawing in, a moving head dot, and the final value called out. Label the data as sample data.",
+      "deliverable": "video",
+      "canvas": [
+        1080,
+        1350
+      ],
+      "duration": 5,
+      "fps": 30,
+      "checks": [
+        "line draws with a head",
+        "sample data labelled",
+        "value callout",
+        "no P0/P1"
+      ]
+    },
+    {
+      "id": "T14",
+      "category": "physics simulation",
+      "prompt": "Make a 6-second 1920x1080 physics animation: a ball dropped from the top-left bounces across the frame with decreasing height, leaving a fading trail. Deterministic, no random per frame.",
+      "deliverable": "video",
+      "canvas": [
+        1920,
+        1080
+      ],
+      "duration": 6,
+      "fps": 30,
+      "checks": [
+        "closed-form or fixed-step physics",
+        "deterministic",
+        "trail fades",
+        "no P0/P1"
+      ]
+    },
+    {
+      "id": "T15",
+      "category": "mathematical animation",
+      "prompt": "Make a 6-second 1920x1080 mathematical animation: a Fourier epicycle drawing a smooth closed curve, with the rotating circles visible and the curve tracing out. Title \"Fourier epicycles\".",
+      "deliverable": "video",
+      "canvas": [
+        1920,
+        1080
+      ],
+      "duration": 6,
+      "fps": 30,
+      "checks": [
+        "epicycles visible",
+        "curve traces smoothly",
+        "title present",
+        "no P0/P1"
+      ]
+    },
+    {
+      "id": "T16",
+      "category": "website product demonstration",
+      "prompt": "Make a 6-second 1920x1080 UI demo: a browser window showing a fictional analytics dashboard, with a cursor moving to a button, clicking it, and a panel sliding in. Code-rendered, no screen recording.",
+      "deliverable": "video",
+      "canvas": [
+        1920,
+        1080
+      ],
+      "duration": 6,
+      "fps": 30,
+      "checks": [
+        "browser chrome",
+        "cursor moves with easing",
+        "panel slides in",
+        "no P0/P1"
+      ]
+    },
+    {
+      "id": "T17",
+      "category": "editorial poster",
+      "prompt": "Make a 1080x1350 editorial poster for a fictional magazine issue: serif display headline, oversized issue number, visible grid hairlines, one accent colour, generous white space.",
+      "deliverable": "still",
+      "canvas": [
+        1080,
+        1350
+      ],
+      "checks": [
+        "serif display",
+        "oversized numeral",
+        "hairlines",
+        "no P0/P1"
+      ]
+    },
+    {
+      "id": "T18",
+      "category": "data story",
+      "prompt": "Make a 6-second 1920x1080 data story: a single statistic (\"68% of teams ship faster with code-rendered assets\") presented as a large number with a supporting bar and a source line marked \"sample data\".",
+      "deliverable": "video",
+      "canvas": [
+        1920,
+        1080
+      ],
+      "duration": 6,
+      "fps": 30,
+      "checks": [
+        "number counts up",
+        "sample data labelled",
+        "source line",
+        "no P0/P1"
+      ]
+    },
+    {
+      "id": "T19",
+      "category": "retro poster",
+      "prompt": "Make a 1080x1350 retro poster: warm 70s palette, a striped sun on the horizon, heavy grain, bold display type reading \"SUMMER / 78\".",
+      "deliverable": "still",
+      "canvas": [
+        1080,
+        1350
+      ],
+      "checks": [
+        "warm palette",
+        "striped sun",
+        "grain 4-5%",
+        "no P0/P1"
+      ]
+    },
+    {
+      "id": "T20",
+      "category": "isometric diagram",
+      "prompt": "Make a 1080x1350 isometric diagram of a fictional three-step pipeline (Brief -> Code -> Render) with three stacked volumes, labels and connecting arrows.",
+      "deliverable": "still",
+      "canvas": [
+        1080,
+        1350
+      ],
+      "checks": [
+        "30-degree axes",
+        "three-tone faces",
+        "labels present",
+        "no P0/P1"
+      ]
+    },
+    {
+      "id": "T21",
+      "category": "character animation",
+      "prompt": "Make a 5-second 1080x1080 character animation: a simple vector character waves, blinks and breathes, with anticipation and follow-through. Flat illustration style.",
+      "deliverable": "video",
+      "canvas": [
+        1080,
+        1080
+      ],
+      "duration": 5,
+      "fps": 30,
+      "checks": [
+        "idle motion",
+        "deterministic blink",
+        "joint pivots correct",
+        "no P0/P1"
+      ]
+    },
+    {
+      "id": "T22",
+      "category": "loop animation",
+      "prompt": "Make a 4-second 1080x1080 seamless loop: a geometric pattern that returns exactly to its starting state at t=4 s. Verify the first and last frames match.",
+      "deliverable": "video",
+      "canvas": [
+        1080,
+        1080
+      ],
+      "duration": 4,
+      "fps": 30,
+      "checks": [
+        "first frame == last frame",
+        "periodic motion",
+        "no P0/P1"
+      ]
+    }
+  ]
+}

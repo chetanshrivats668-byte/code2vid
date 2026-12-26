@@ -1,0 +1,23 @@
+/* code2vid style: corporate — trustworthy blue, clean grid, restrained motion, clear CTA. */
+:root {
+  --bg: #f6f8fb;
+  --surface: #ffffff;
+  --ink: #0f1b2d;
+  --muted: #5a6b80;
+  --accent: #1f5fd0;
+  --accent-2: #0ea5a5;
+  --line: #dbe3ee;
+  --font-display: "Segoe UI Semibold", "Segoe UI", Arial, sans-serif;
+  --font-text: "Segoe UI", Arial, sans-serif;
+  --radius: 12px;
+  --stroke: 1px;
+  --grain: 0.008;
+  --vignette: 0.03;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-enter: 0.55s;
+  --dur-exit: 0.3s;
+  --tracking-display: -0.02em;
+  --tracking-label: 0.12em;
+}

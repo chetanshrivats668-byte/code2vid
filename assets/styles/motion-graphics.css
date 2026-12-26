@@ -1,0 +1,25 @@
+/* code2vid style: motion-graphics — bold shapes, snappy easing, high contrast, kinetic type. */
+:root {
+  --bg: #101014;
+  --surface: #1a1a22;
+  --ink: #ffffff;
+  --muted: #a0a0b0;
+  --accent: #ff3d81;
+  --accent-2: #00e0c6;
+  --accent-3: #ffd23f;
+  --line: #2a2a36;
+  --font-display: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-text: "Segoe UI", Arial, sans-serif;
+  --radius: 999px;
+  --stroke: 3px;
+  --grain: 0.02;
+  --vignette: 0.1;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-enter: 0.5s;
+  --dur-exit: 0.25s;
+  --tracking-display: -0.04em;
+  --tracking-label: 0.16em;
+}

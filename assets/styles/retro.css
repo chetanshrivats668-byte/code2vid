@@ -1,0 +1,23 @@
+/* code2vid style: retro — warm 70s palette, sun stripes, heavy grain, soft edges. */
+:root {
+  --bg: #1a1210;
+  --surface: #2a1c17;
+  --ink: #f6e7d0;
+  --muted: #c2a184;
+  --accent: #ff7a3d;
+  --accent-2: #ffc857;
+  --line: #4a3226;
+  --font-display: "Impact", "Arial Black", sans-serif;
+  --font-text: "Segoe UI", Arial, sans-serif;
+  --radius: 6px;
+  --stroke: 2px;
+  --grain: 0.05;
+  --vignette: 0.2;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-enter: 0.7s;
+  --dur-exit: 0.3s;
+  --tracking-display: 0.01em;
+  --tracking-label: 0.2em;
+}

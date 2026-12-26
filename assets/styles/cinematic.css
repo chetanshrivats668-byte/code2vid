@@ -1,0 +1,24 @@
+/* code2vid style: cinematic — deep shadows, warm key light, letterbox, grain. */
+:root {
+  --bg: #070a10;
+  --surface: #0e141d;
+  --ink: #f2ede4;
+  --muted: #9aa4b2;
+  --accent: #ffb454;
+  --accent-2: #2f6f8f;
+  --line: #1b2431;
+  --font-display: "Georgia", "Times New Roman", serif;
+  --font-text: "Segoe UI", Arial, sans-serif;
+  --radius: 2px;
+  --stroke: 1px;
+  --grain: 0.035;
+  --vignette: 0.22;
+  --letterbox: 0.055;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-enter: 0.9s;
+  --dur-exit: 0.4s;
+  --tracking-display: 0.02em;
+  --tracking-label: 0.3em;
+}

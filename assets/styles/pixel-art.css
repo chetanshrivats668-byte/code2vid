@@ -1,0 +1,24 @@
+/* code2vid style: pixel-art — hard edges, limited palette, integer scaling only. */
+:root {
+  --bg: #1d2b53;
+  --surface: #29366f;
+  --ink: #fff1e8;
+  --muted: #c2c3c7;
+  --accent: #ff004d;
+  --accent-2: #ffec27;
+  --line: #000000;
+  --font-display: "Consolas", "Courier New", monospace;
+  --font-text: "Consolas", "Courier New", monospace;
+  --radius: 0px;
+  --stroke: 4px;
+  --grain: 0;
+  --vignette: 0;
+  --pixel: 4px;
+  --ease-out: steps(6, end);
+  --ease-in: steps(4, end);
+  --ease-move: steps(8, end);
+  --dur-enter: 0.4s;
+  --dur-exit: 0.2s;
+  --tracking-display: 0em;
+  --tracking-label: 0.1em;
+}

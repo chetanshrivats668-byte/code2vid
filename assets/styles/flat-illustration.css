@@ -1,0 +1,24 @@
+/* code2vid style: flat-illustration — solid shapes, no gradients, 3-4 colours, bold forms. */
+:root {
+  --bg: #f7f3ec;
+  --surface: #ffffff;
+  --ink: #1b1b1f;
+  --muted: #6a6a72;
+  --accent: #ff6b4a;
+  --accent-2: #2d6cdf;
+  --accent-3: #ffc93c;
+  --line: #1b1b1f;
+  --font-display: "Segoe UI", Arial, sans-serif;
+  --font-text: "Segoe UI", Arial, sans-serif;
+  --radius: 18px;
+  --stroke: 3px;
+  --grain: 0;
+  --vignette: 0;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-enter: 0.6s;
+  --dur-exit: 0.3s;
+  --tracking-display: -0.02em;
+  --tracking-label: 0.1em;
+}

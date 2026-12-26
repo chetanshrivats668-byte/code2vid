@@ -1,0 +1,22 @@
+/* code2vid style: brutalist — raw type, hard borders, no decoration, deliberate imbalance. */
+:root {
+  --bg: #e8e6e1;
+  --surface: #ffffff;
+  --ink: #000000;
+  --muted: #4a4a4a;
+  --accent: #ff2d00;
+  --line: #000000;
+  --font-display: "Arial Black", "Impact", sans-serif;
+  --font-text: "Consolas", "Courier New", monospace;
+  --radius: 0px;
+  --stroke: 4px;
+  --grain: 0.02;
+  --vignette: 0;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-enter: 0.35s;
+  --dur-exit: 0.2s;
+  --tracking-display: -0.05em;
+  --tracking-label: 0.02em;
+}

@@ -1,0 +1,22 @@
+/* code2vid style: documentary — desaturated, honest, lower-third captions, no gloss. */
+:root {
+  --bg: #101214;
+  --surface: #191d21;
+  --ink: #eceff2;
+  --muted: #98a2ad;
+  --accent: #d8b25a;
+  --line: #2a3138;
+  --font-display: "Segoe UI Semibold", "Segoe UI", Arial, sans-serif;
+  --font-text: "Segoe UI", Arial, sans-serif;
+  --radius: 4px;
+  --stroke: 1px;
+  --grain: 0.03;
+  --vignette: 0.14;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-enter: 0.6s;
+  --dur-exit: 0.35s;
+  --tracking-display: -0.01em;
+  --tracking-label: 0.12em;
+}

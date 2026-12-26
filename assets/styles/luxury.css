@@ -1,0 +1,23 @@
+/* code2vid style: luxury — deep ink, champagne gold, wide tracking, slow confident motion. */
+:root {
+  --bg: #0c0b0a;
+  --surface: #17150f;
+  --ink: #f5efe2;
+  --muted: #b3a88f;
+  --accent: #c9a227;
+  --accent-2: #e8d9a8;
+  --line: #2a2519;
+  --font-display: "Georgia", "Times New Roman", serif;
+  --font-text: "Segoe UI", Arial, sans-serif;
+  --radius: 2px;
+  --stroke: 1px;
+  --grain: 0.03;
+  --vignette: 0.2;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-enter: 1.1s;
+  --dur-exit: 0.5s;
+  --tracking-display: 0.04em;
+  --tracking-label: 0.34em;
+}

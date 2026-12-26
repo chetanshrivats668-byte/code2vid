@@ -1,71 +1,105 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
+<title>code2vid scene</title>
+<!--
+  SPEC (fill this in before coding — it is your QA checklist)
+  Deliverable : still | video | both
+  Canvas      : 1080x1350 (4:5) | 1920x1080 (16:9) | 1080x1920 (9:16) | 1080x1080 (1:1)
+  Timing      : 6.0 s @ 30 fps            (video only)
+  Style       : premium-product           (see references/styles.md)
+  Concept     : one sentence — the single idea a viewer should remember
+  Focal point : the one element the eye hits first
+  Copy        : headline / subhead / CTA / footnote — exact strings, verbatim
+  Palette     : bg / surface / ink / muted / accent (5 values max)
+  Type        : display font + text font (must be installed locally)
+  Layers      : background / midground / foreground / overlay details
+  Beats       : 0.0 establish · 0.8 hero · 1.8 copy · 3.0 CTA · 4.6 hold
+-->
 <style>
-  :root { --bg:#0e1116; --ink:#f4f1ea; --accent:#ff6a3d; --muted:#9aa3b2; --W:1920px; --H:1080px; }
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body { width:var(--W); height:var(--H); overflow:hidden; background:var(--bg); color:var(--ink);
-         font-family:Inter, "Helvetica Neue", Arial, sans-serif; }
-  #bg { position:absolute; inset:0; }
-  .wrap { position:absolute; left:160px; right:160px; top:50%; transform:translateY(-50%); }
-  h1 { font-size:150px; line-height:1.02; letter-spacing:-0.03em; }
-  p  { font-size:40px; line-height:1.4; color:var(--muted); margin-top:36px; max-width:22em; }
-  .rule { width:140px; height:10px; background:var(--accent); margin-bottom:48px;
-          transform-origin:left; }
+  :root {
+    --bg: #0b0e14; --surface: #141a24; --ink: #f4f1ea; --muted: #aab3c2; --accent: #d6ff3f;
+    --font-display: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-text: "Segoe UI", Arial, sans-serif;
+    --r-lg: 32px; --r-pill: 999px;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+    --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  html, body { margin: 0; width: 1080px; height: 1350px; overflow: hidden; background: var(--bg); }
+  #stage {
+    position: relative; width: 1080px; height: 1350px; overflow: hidden;
+    background: radial-gradient(700px 700px at 50% 34%, rgba(214,255,63,.16), transparent 62%), var(--bg);
+    color: var(--ink); font-family: var(--font-text); transform-origin: center;
+  }
+  .hero {
+    position: absolute; left: 300px; top: 150px; width: 480px; height: 480px; border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, #e8ff8a, #a8d92b 46%, #4d6b12 100%);
+    box-shadow: inset -30px -40px 90px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.35),
+                0 40px 120px rgba(0,0,0,.55);
+  }
+  .copy { position: absolute; left: 84px; top: 760px; width: 912px; }
+  .kicker { margin: 0 0 16px; font-size: 20px; font-weight: 600; letter-spacing: .16em;
+            text-transform: uppercase; color: var(--muted); }
+  h1 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 132px;
+       line-height: 1.0; letter-spacing: -.035em; }
+  .sub { margin: 24px 0 0; font-size: 40px; line-height: 1.4; color: var(--muted); }
+  .cta { position: absolute; left: 84px; bottom: 96px; padding: 26px 54px; border-radius: var(--r-pill);
+         background: var(--accent); color: var(--bg); font-size: 44px; font-weight: 700; }
+  #grain { position: absolute; inset: 0; pointer-events: none; }
 </style>
 </head>
 <body>
-<canvas id="bg" width="1920" height="1080"></canvas>
-<div class="wrap">
-  <div class="rule"></div>
-  <h1>Replace this headline</h1>
-  <p>One supporting line that says why it matters.</p>
+<div id="stage">
+  <div class="hero" id="hero"></div>
+  <div class="copy">
+    <p class="kicker" id="kicker">Small batch · 2026</p>
+    <h1 id="headline">Slow roast.<br>Loud character.</h1>
+    <p class="sub" id="sub">Ember &amp; Oak — roasted in small batches.</p>
+  </div>
+  <div class="cta" id="cta">Shop the roast</div>
+  <canvas id="grain" width="1080" height="1350"></canvas>
 </div>
 
+<script src="/__skill__/components/timeline.js"></script>
+<script src="/__skill__/components/grain.js"></script>
 <script>
-window.SCENE = { width:1920, height:1080, fps:30, duration:5 };   // duration:0 for a still image
+  const DURATION = 6;
+  const BEATS = { heroIn: 0.0, copyIn: 1.8, ctaIn: 3.0, hold: 4.6 };
+  const { seg, lerp, ease } = C2V.core;
+  const $ = (s) => document.querySelector(s);
 
-// ---- helpers: everything is a pure function of t ----
-const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const lerp  = (a, b, p) => a + (b - a) * p;
-const at    = (t, start, dur) => clamp((t - start) / dur);      // 0..1 progress of one move
-const easeOut   = p => 1 - Math.pow(1 - p, 3);                  // entrances
-const easeIn    = p => p * p * p;                               // exits
-const easeInOut = p => p < .5 ? 4*p*p*p : 1 - Math.pow(-2*p + 2, 3) / 2;   // moves, camera
-const backOut   = p => 1 + 2.7 * Math.pow(p - 1, 3) + 1.7 * Math.pow(p - 1, 2);  // small pop
-function seeded(seed) {                                         // use instead of Math.random()
-  return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0;
-    let x = Math.imul(seed ^ seed >>> 15, 1 | seed);
-    x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x;
-    return ((x ^ x >>> 14) >>> 0) / 4294967296; };
-}
-function reveal(el, p, dy = 60) {
-  el.style.opacity = p;
-  el.style.transform = `translateY(${(1 - p) * dy}px)`;
-}
+  const grain = C2V.grain({ canvas: '#grain', amount: 0.03, seed: 3 });
 
-// ---- scene ----
-const ctx = document.getElementById('bg').getContext('2d');
-const rnd = seeded(7);
-const dots = Array.from({ length:70 }, () => ({ x:rnd()*1920, y:rnd()*1080, z:rnd() }));
-const [rule, h1, sub] = ['.rule', 'h1', 'p'].map(s => document.querySelector(s));
+  // Pure function of time: every animated property is set from scratch on every call.
+  window.__seek = (ms) => {
+    const t = ms / 1000;
 
-window.renderFrame = (t) => {
-  const g = ctx.createRadialGradient(1500, 250, 0, 1500, 250, 1500);
-  g.addColorStop(0, '#26304a'); g.addColorStop(1, '#0e1116');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, 1920, 1080);
-  for (const d of dots) {                                       // slow parallax: near = faster
-    ctx.fillStyle = `rgba(244,241,234,${0.05 + d.z * 0.25})`;
-    ctx.beginPath();
-    ctx.arc((d.x + t * (8 + d.z * 40)) % 1920, d.y, 1 + d.z * 3, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  rule.style.transform = `scaleX(${easeOut(at(t, 0.2, 0.6))})`;
-  reveal(h1,  easeOut(at(t, 0.4, 0.8)));
-  reveal(sub, easeOut(at(t, 0.8, 0.8)), 30);
-};
-window.renderFrame(0);
+    // hero settles (frame 0 is already composed: 55% opacity, slightly small)
+    const h = ease.outExpo(seg(t, BEATS.heroIn, BEATS.heroIn + 0.9));
+    $('#hero').style.opacity = 0.55 + 0.45 * h;
+    $('#hero').style.transform = `translateY(${lerp(60, 0, h)}px) scale(${lerp(0.94, 1, h)})`;
+
+    // copy
+    const c = ease.outExpo(seg(t, BEATS.copyIn, BEATS.copyIn + 0.7));
+    $('#kicker').style.opacity = c;
+    $('#headline').style.opacity = c;
+    $('#headline').style.transform = `translateY(${lerp(40, 0, c)}px)`;
+    const s = ease.outExpo(seg(t, BEATS.copyIn + 0.35, BEATS.copyIn + 1.05));
+    $('#sub').style.opacity = s;
+
+    // CTA pops and holds
+    const b = ease.outBack(seg(t, BEATS.ctaIn, BEATS.ctaIn + 0.5));
+    $('#cta').style.opacity = Math.min(1, b);
+    $('#cta').style.transform = `scale(${lerp(0.9, 1, b)})`;
+
+    // slow camera push-in over the whole clip
+    $('#stage').style.transform = `scale(${lerp(1, 1.05, ease.inOutSine(seg(t, 0, DURATION)))})`;
+
+    grain.draw(t);
+  };
+  window.__seek(0);
 </script>
 </body>
 </html>

@@ -1,0 +1,23 @@
+/* code2vid style: futuristic — cool cyan/violet, grid horizon, thin strokes, glow. */
+:root {
+  --bg: #05070f;
+  --surface: #0b1220;
+  --ink: #e8f4ff;
+  --muted: #7f93ad;
+  --accent: #35e0ff;
+  --accent-2: #8b5cf6;
+  --line: #16233a;
+  --font-display: "Bahnschrift", "Segoe UI", Arial, sans-serif;
+  --font-text: "Segoe UI", Arial, sans-serif;
+  --radius: 12px;
+  --stroke: 1px;
+  --grain: 0.025;
+  --vignette: 0.18;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-enter: 0.6s;
+  --dur-exit: 0.3s;
+  --tracking-display: -0.02em;
+  --tracking-label: 0.24em;
+}

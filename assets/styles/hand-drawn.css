@@ -1,0 +1,24 @@
+/* code2vid style: hand-drawn — paper, wobbly strokes, ink + one marker colour. */
+:root {
+  --bg: #fbf7ee;
+  --surface: #ffffff;
+  --ink: #23201c;
+  --muted: #6f675c;
+  --accent: #e4572e;
+  --accent-2: #2f6f8f;
+  --line: #23201c;
+  --font-display: "Segoe Print", "Comic Sans MS", cursive;
+  --font-text: "Segoe UI", Arial, sans-serif;
+  --radius: 14px;
+  --stroke: 3px;
+  --grain: 0.03;
+  --vignette: 0.06;
+  --wobble: 1.5px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-enter: 0.7s;
+  --dur-exit: 0.3s;
+  --tracking-display: 0em;
+  --tracking-label: 0.08em;
+}
