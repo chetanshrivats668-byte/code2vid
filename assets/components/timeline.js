@@ -29,6 +29,35 @@
     },
   };
 
+  // Cubic-Bezier progress curve matching CSS timing-function control points.
+  const cubicBezier = (x1, y1, x2, y2) => {
+    if (x1 < 0 || x1 > 1 || x2 < 0 || x2 > 1) {
+      throw new RangeError('cubicBezier x control points must be in [0, 1]');
+    }
+    const curve = (u, a, b) => 3 * (1 - u) * (1 - u) * u * a +
+      3 * (1 - u) * u * u * b + u * u * u;
+    return (x) => {
+      x = clamp(x);
+      let lo = 0, hi = 1, u = x;
+      for (let i = 0; i < 18; i++) {
+        const cx = curve(u, x1, x2);
+        if (Math.abs(cx - x) < 1e-6) break;
+        if (cx < x) lo = u; else hi = u;
+        u = (lo + hi) / 2;
+      }
+      return curve(u, y1, y2);
+    };
+  };
+
+  // Approximate physical speed for an eased movement, in units per second.
+  const speedAt = (progressFn, progress, distance, duration, step = 0.001) => {
+    if (!(duration > 0)) return 0;
+    const a = clamp(progress - step), b = clamp(progress + step);
+    if (a === b) return 0;
+    return ((progressFn(b) - progressFn(a)) / (b - a)) * distance / duration;
+  };
+  const velocity = { bezier: cubicBezier, speedAt };
+
   // Seeded PRNG (mulberry32): same seed -> same sequence on every machine and frame.
   const rng = (seed) => {
     let s = seed >>> 0;
@@ -54,6 +83,6 @@
     all: (t, duration) => seg(t, 0, duration),
   });
 
-  C2V.core = { clamp, seg, lerp, mix, ease, rng, enter, exit, beats };
+  C2V.core = { clamp, seg, lerp, mix, ease, velocity, rng, enter, exit, beats };
   C2V.timeline = C2V.core;
 })(window);

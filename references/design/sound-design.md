@@ -1,5 +1,13 @@
 # Sound Design & Audio Synchronization
 
+## Syncing motion to user-provided music
+
+Run `python scripts/music_sync.py --audio track.wav --out music-sync.json` to get editable onset
+candidates and a rough BPM estimate. Treat the detected times as suggestions: listen to the track,
+adjust markers to the musical accents, then use those times in the scene beat table. Pass the same
+track to `render_html.py --audio track.wav` for muxing. Avoid moving every element on every beat;
+reserve the strongest accents for focal changes, cuts, or title hits.
+
 ## Rules that matter
 
 - **Only add audio when it helps or is requested.** A bad synth bed is worse than silence.

@@ -20,6 +20,18 @@ const easeOutBack = (x) => { const c1 = 1.4, c3 = c1 + 1;
   return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
 ```
 
+For editable velocity handles, load `timeline.js` and define a cubic-Bezier curve directly:
+
+```js
+const curve = C2V.core.velocity.bezier(0.22, 0.8, 0.24, 1);
+const u = C2V.core.seg(t, 0.4, 1.2);
+const p = curve(u);
+const pxPerSecond = C2V.core.velocity.speedAt(curve, u, 600, 0.8);
+```
+
+Adjust the four Bezier values to change acceleration and deceleration. `speedAt` is an approximate
+instantaneous speed in the same distance units per second as the move (pixels per second here).
+
 ## The principles that matter in 2D code
 
 - **Staging:** one main movement at a time. Background slow and low-contrast, hero quick and

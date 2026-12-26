@@ -24,7 +24,7 @@
 
 | Module | API | Use it for |
 |---|---|---|
-| `timeline.js` | `C2V.core.{clamp,seg,lerp,mix,ease,rng,enter,exit,beats}` | every animated scene |
+| `timeline.js` | `C2V.core.{clamp,seg,lerp,mix,ease,velocity,rng,enter,exit,beats}` | every animated scene |
 | `particles.js` | `C2V.particles(opts).draw(t)` | dust, sparks, starfields, data motes |
 | `backgrounds.js` | `C2V.background(opts).draw(t)` | aurora, grid, stars, rays |
 | `gradient-mesh.js` | `C2V.gradientMesh(opts).draw(t)` | premium multi-colour fields |

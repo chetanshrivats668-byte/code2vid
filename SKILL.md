@@ -24,30 +24,34 @@ and matches the brief.**
 - User-provided assets (logo, fonts, photos, audio) are welcome. Keep them local so renders are
   deterministic.
 
-## The workflow (follow all 11 steps)
+## The workflow (follow all 12 steps)
 
 1. **Understand the request.** Deliverable (still / video / both), canvas, exact copy, brand assets,
-   duration/fps, audience and where it will be shown. Resolve from context first; ask once only if a
-   missing answer would change the whole piece. Never invent facts, prices or statistics.
-2. **Choose the visual style.** Pick one primary style from `references/styles.md` (18 presets in
+   reference images or videos, duration/fps, audience and where it will be shown. Resolve from
+   context first; ask once only if a missing answer would change the whole piece. Never invent facts,
+   prices or statistics.
+2. **Review supplied visual references.** For local image/video files, create a contact sheet with
+   `scripts/reference_media.py` and inspect it. Use references to guide composition, colour, pacing
+   and visual language. Treat them as source assets only when the user asks to include them.
+3. **Choose the visual style.** Pick one primary style from `references/styles.md` (18 presets in
    `assets/styles/*.css`), optionally one secondary influence. Write it in the spec comment.
-3. **Plan the composition / storyboard.** Write the 5-10 line spec at the top of the source:
+4. **Plan the composition / storyboard.** Write the 5-10 line spec at the top of the source:
    concept, focal point, exact copy, palette (<= 5 colours), display + text font, layers, and for
    video the beat times. Template: `references/quality-playbook.md` §1.
-4. **Select the rendering technology.** Use the table below. Do not reach for WebGL/Three.js unless
+5. **Select the rendering technology.** Use the table below. Do not reach for WebGL/Three.js unless
    the concept genuinely needs 3D.
-5. **Read the relevant references.** Only the ones you need (see the map at the bottom). Do not
+6. **Read the relevant references.** Only the ones you need (see the map at the bottom). Do not
    read everything up front.
-6. **Generate the scene code.** Deterministic: `window.__seek(ms)` as a pure function of time, seeded
+7. **Generate the scene code.** Deterministic: `window.__seek(ms)` as a pure function of time, seeded
    randomness, installed fonts, tokens in `:root`. Reuse `assets/components/*.js` where they fit.
-7. **Render preview frames.** A still, or a contact sheet + key frames for video. Use `--mode fast`
+8. **Render preview frames.** A still, or a contact sheet + key frames for video. Use `--mode fast`
    while iterating.
-8. **Inspect the actual output.** Open the PNG / contact sheet / key frames with the image tool.
+9. **Inspect the actual output.** Open the PNG / contact sheet / key frames with the image tool.
    Run `scripts/qa_check.py`. If you cannot see images, say so and rely on the automated checks.
-9. **Fix and re-check.** List concrete defects, fix the highest-impact one, re-render, re-check the
+10. **Fix and re-check.** List concrete defects, fix the highest-impact one, re-render, re-check the
    whole frame. Bounded: stop when no P0/P1 remains or after **3 passes** with no meaningful gain.
-10. **Render the final deliverable.** Final mode, final resolution, final encode.
-11. **Verify against the request.** Re-read the brief: copy verbatim? size? duration? fps? audio?
+11. **Render the final deliverable.** Final mode, final resolution, final encode.
+12. **Verify against the request.** Re-read the brief: copy verbatim? size? duration? fps? audio?
     Then deliver with specs, the re-render command, assumptions and an honest note on what was
     inspected.
 
@@ -98,6 +102,30 @@ Useful flags: `--mode`, `--time <s>` (still from a timeline), `--supersample N`,
 `--workers N|auto`, `--cache-dir DIR`, `--transparent`, `--audio file.wav` (repeatable),
 `--strict`, `--json`, `--metadata PATH`, `--allow-net`, `--asset-root DIR`.
 Full list: `render_html.py --help` and `references/render-recipes.md`.
+
+**User-provided reference media:** build an inspection sheet from one or more local images/videos:
+
+```powershell
+python "<skill-dir>\scripts\reference_media.py" `
+  --reference moodboard.png --reference sample-clip.mp4 --out reference-sheet.jpg
+```
+
+Video references are sampled evenly (6 frames by default). This sheet is for inspection; the
+reference files are not added to the rendered scene automatically.
+
+**Motion velocity:** use `C2V.core.velocity.bezier(x1, y1, x2, y2)` for editable CSS-style timing
+curves. `C2V.core.velocity.speedAt(curve, progress, distance, duration)` reports the approximate
+instantaneous speed in scene units per second for inspecting or tuning a move.
+
+**Music sync:** analyze a user-provided audio track and review the onset candidates before setting
+scene beats:
+
+```powershell
+python "<skill-dir>\scripts\music_sync.py" --audio track.wav --out music-sync.json
+```
+
+Use selected `onsets_seconds` as scene beat times, then pass the same track to `render_html.py`
+with `--audio track.wav`. Onset detection is a guide; check the markers against the actual music.
 
 **Scene contract (video):** the page is exactly `--width x --height` CSS px; expose
 `window.__seek(ms)` that sets every animated property from scratch; optional `window.__ready`

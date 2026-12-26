@@ -76,6 +76,8 @@ requirements.txt             playwright + pillow
 scripts/
   render_html.py             renderer: HTML -> PNG/JPG/MP4/WebM/GIF
   qa_check.py                objective QA: layout, contrast, frames, determinism, file specs
+  reference_media.py         image/video reference contact sheets for visual inspection
+  music_sync.py              audio onset candidates and estimated BPM for scene timing
   package_skill.py           rebuilds code2vid.skill (zip)
 assets/
   scene.html                 starter scene (still + video)
@@ -140,6 +142,30 @@ Checks: text off-canvas, clipped, too small, overlapping, 9:16 safe area, **meas
 blank frames, frozen frames, "nothing moves", determinism, JS errors, missing assets, blocked
 network, output dimensions/duration/fps/codec/pix_fmt/audio. `--json` for machine output,
 `--strict` to fail on P1, `--no-contrast` to skip the contrast pass.
+
+### `scripts/reference_media.py`
+
+Create a contact sheet from one or more user-provided images or videos. Video frames are sampled
+evenly; images are included once. The sheet is for visual inspection and does not modify a scene.
+
+```powershell
+python scripts\reference_media.py --reference moodboard.png --reference sample-clip.mp4 `
+  --out reference-sheet.jpg
+```
+
+Use `--frames-per-video 8` to sample more moments. Requires Pillow and FFmpeg/FFprobe for video.
+
+### Motion curves and music sync
+
+`assets/components/timeline.js` includes editable cubic-Bezier velocity curves and a speed helper.
+For a local soundtrack, generate reviewable onset candidates:
+
+```powershell
+python scripts\music_sync.py --audio track.wav --out music-sync.json
+```
+
+Copy chosen `onsets_seconds` into the scene's beat table and pass the same track to
+`render_html.py --audio track.wav`. Detection is an aid; confirm the chosen markers by listening.
 
 ## Scene contract
 

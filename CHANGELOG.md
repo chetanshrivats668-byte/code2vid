@@ -2,6 +2,15 @@
 
 All notable changes to code2vid. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Added
+- `scripts/reference_media.py` builds a contact sheet from user-provided local image and video
+  references; video frames are sampled evenly for visual inspection.
+- `scripts/music_sync.py` analyzes user-provided audio for editable onset candidates and a rough BPM estimate.
+- `timeline.js` adds cubic-Bezier motion curves and an approximate instantaneous speed helper.
+- Skill workflow guidance for using reference media to inform original scene design.
+
 ## [2.0.0] — 2026-12-26
 
 The "professional production" release: automated QA, a component library, a style system,
