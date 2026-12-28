@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>code2vid 3D template — exploded view</title>
+<!--
+  Mechanical exploded-view: stacked parts separate along Y with staggered easing,
+  hold, then reassemble. Render:
+    python scripts/render_html.py --html assets/three/exploded-view.html \
+      --out exploded.mp4 --width 1920 --height 1080 --fps 30 --duration 6
+  Edit: COLORS, PART_GAP, TIMING below.
+-->
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0a0c10; }
+  canvas { display: block; }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "/__skill__/vendor/three.module.min.js",
+    "three/addons/": "/__skill__/vendor/addons/"
+} }
+</script>
+<script src="/__skill__/components/timeline.js"></script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const COLORS = { metal: 0xd9dde3, accent: 0xd6ff3f, dark: 0x1a1e25, bg: 0x0a0c10 };
+const PART_GAP = 0.45;                       // extra separation per part
+const TIMING = { openAt: 0.6, openDur: 0.9, closeAt: 4.2, closeDur: 0.9, stagger: 0.12 };
+
+const W = window.innerWidth, H = window.innerHeight;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(COLORS.bg);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const aspect = W / H;
+const BASE_DIST = aspect < 1 ? 9.5 / aspect * 0.8 : 9.5;
+const camera = new THREE.PerspectiveCamera(32, aspect, 0.1, 100);
+camera.position.set(0, 0.4, BASE_DIST);
+camera.lookAt(0, 0, 0);
+
+const key = new THREE.DirectionalLight(0xffffff, 2.2);
+key.position.set(3, 5, 5);
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x9fc4ff, 1.5);
+rim.position.set(-4, 2, -3);
+scene.add(rim);
+scene.add(new THREE.AmbientLight(0x404652, 0.55));
+
+const metal = new THREE.MeshStandardMaterial({ color: COLORS.metal, metalness: 1, roughness: 0.25 });
+const accent = new THREE.MeshStandardMaterial({ color: COLORS.accent, metalness: 0.6, roughness: 0.3 });
+const dark = new THREE.MeshStandardMaterial({ color: COLORS.dark, metalness: 0.5, roughness: 0.5 });
+
+// Parts stacked along Y (bottom -> top)
+const parts = [];
+function addPart(mesh, y) {
+  mesh.position.y = y;
+  mesh.userData.baseY = y;
+  scene.add(mesh);
+  parts.push(mesh);
+}
+addPart(new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.16, 48), dark), -0.9);
+addPart(new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.14, 20, 48), metal), -0.45);
+addPart(new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.5, 40), metal), 0.0);
+addPart(new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.09, 16, 48), accent), 0.42);
+addPart(new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.12, 48), metal), 0.85);
+addPart(new THREE.Mesh(new THREE.SphereGeometry(0.22, 32, 24), accent), 1.25);
+
+const ease = window.C2V.core.ease;
+const seg = window.C2V.core.seg;
+
+window.__seek = (ms) => {
+  const t = ms / 1000;
+  parts.forEach((part, i) => {
+    const open = ease.inOutCubic(seg(t, TIMING.openAt + i * TIMING.stagger,
+      TIMING.openAt + i * TIMING.stagger + TIMING.openDur));
+    const close = ease.inOutCubic(seg(t, TIMING.closeAt + i * TIMING.stagger,
+      TIMING.closeAt + i * TIMING.stagger + TIMING.closeDur));
+    const spread = open * (1 - close);
+    part.position.y = part.userData.baseY + spread * PART_GAP * (i - 2.5) * 0.9;
+    part.rotation.y = t * 0.25 + i * 0.4;
+  });
+  const orbit = Math.sin(t * 0.3) * 0.7;
+  camera.position.set(orbit, 0.4 + Math.sin(t * 0.2) * 0.15, BASE_DIST);
+  camera.lookAt(0, 0.1, 0);
+  renderer.render(scene, camera);
+};
+window.__ready = Promise.resolve();
+window.__seek(0);
+</script>
+</body>
+</html>

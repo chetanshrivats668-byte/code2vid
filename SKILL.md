@@ -1,28 +1,42 @@
 ---
 name: code2vid
 description: |
-  Generate original images and videos by writing code and rendering it locally (HTML/CSS/SVG/Canvas/WebGL, Python Pillow, FFmpeg) — never by calling AI image or video generation models. Use this skill when the user says "code2vid", asks to "make an image with code", "render a poster/thumbnail/illustration", "make a code-generated video", "programmatic animation", "procedural art", "render it yourself without an image generator", or wants deterministic, editable, reproducible visuals; also triggers on "用代码生成图片/视频". Do NOT use when the user explicitly wants an AI image/video generation model or AI photo editing, or for document deliverables such as PDF, PPTX, or DOCX.
+  Generate original images and videos by writing code and rendering them locally (HTML/CSS/SVG/Canvas/WebGL/Three.js, Python Pillow, FFmpeg) AND edit user-provided footage, images and audio with a JSON timeline engine — never by calling AI image or video generation models. Use this skill when the user says "code2vid", asks to "make an image with code", "render a poster/thumbnail/illustration", "make a code-generated video", "programmatic animation", "procedural art", "render it yourself without an image generator", "edit my footage", "cut this video", "add captions/subtitles", "color grade this clip", "make a product ad / explainer / reel / montage", or wants deterministic, editable, reproducible visuals; also triggers on "用代码生成图片/视频". Do NOT use when the user explicitly wants an AI image/video generation model or AI photo editing, or for document deliverables such as PDF, PPTX, or DOCX.
 ---
 
 # code2vid
 
-Turn a creative brief into a **rendered image or video** by authoring code and executing it.
-The code is the renderer; the rendered file plus its source are the deliverable.
+Turn a creative brief into a **rendered image or video** by authoring code and executing it —
+or by editing real footage through a reproducible JSON timeline. The code is the renderer; the
+rendered file plus its source are the deliverable.
 
 **A task is not done because the code ran. It is done when the rendered file has been inspected
 and matches the brief.**
 
 ## Core contract
 
-- The visual comes from code you write and execute: HTML/CSS/JS, SVG, Canvas, WebGL, Pillow, FFmpeg.
-  Never call image/video generation tools (`gen_images`, `image_synthesize`, `gen_videos`,
-  text-to-video APIs, AI photo editors) or pull stock images from the web.
+- The visual comes from code you write and execute: HTML/CSS/JS, SVG, Canvas, WebGL, Three.js,
+  Pillow, FFmpeg. Never call image/video generation tools (`gen_images`, `image_synthesize`,
+  `gen_videos`, text-to-video APIs, AI photo editors) or pull stock images from the web.
 - Deliver the source next to the artifact so the user can change copy, colours, assets and timing
   and re-render with one command.
 - Code excels at graphic, editorial, illustrative, typographic and motion-graphics work. Do not
   promise photorealism a procedural render cannot reach; offer a stylised alternative instead.
-- User-provided assets (logo, fonts, photos, audio) are welcome. Keep them local so renders are
-  deterministic.
+- User-provided assets (logo, fonts, photos, footage, audio) are welcome. Keep them local so
+  renders are deterministic.
+- **Two engines, one skill:** the *scene renderer* (`render_html.py`) creates original visuals;
+  the *timeline renderer* (`render_timeline.py`) edits footage, images, text and audio. They
+  compose: render a scene to MP4, then use it as a clip in a timeline.
+
+## Route the task first
+
+| The user wants... | Engine | Start with |
+|---|---|---|
+| Poster, thumbnail, illustration, logo, diagram, chart | scene renderer (HTML/SVG/Canvas) | workflow below |
+| Motion graphics, kinetic type, explainer, promo, 3D scene | scene renderer (+ `assets/three/` for 3D) | workflow below |
+| Edit my footage: cut, trim, arrange, transitions, titles, captions, grade, mix | timeline renderer | `knowledge/06-timeline-engine.md` |
+| Both (footage + original graphics) | timeline renderer + scene clips | `knowledge/06-timeline-engine.md` |
+| Analyze a clip before editing | `scripts/media_analyze.py` | `knowledge/03-media-analysis.md` |
 
 ## The workflow (follow all 12 steps)
 
@@ -55,6 +69,24 @@ and matches the brief.**
     Then deliver with specs, the re-render command, assumptions and an honest note on what was
     inspected.
 
+## The workflow — footage editing (12 stages)
+
+Full detail: `knowledge/06-timeline-engine.md`, `knowledge/05-editing-theory.md`.
+
+1. **Brief** — audience, platform, duration, aspect, tone, assets (`knowledge/01-creative-brief.md`).
+2. **Media analysis** — `media_analyze.py` on every source: fps/VFR, exposure, loudness, scenes,
+   black/freeze/silence (`knowledge/03-media-analysis.md`).
+3. **Creative plan** — beat sheet, shot list, palette, typography, audio plan.
+4. **Rough cut** — `timeline.py new` + clips in story order; validate; render `--mode fast`.
+5. **Fine cut** — trim to motion, J/L cuts, pacing (`knowledge/05-editing-theory.md`).
+6. **Motion design** — titles/overlays as text/image tracks or rendered scene clips.
+7. **VFX** — effects only where required (`knowledge/15-masking-and-tracking.md`, `16-compositing.md`).
+8. **Colour** — correct, match shots, then grade (`knowledge/19-color-science.md`, `20-color-grading.md`).
+9. **Sound** — levels, ducking, loudness (`knowledge/21-audio-mixing.md`).
+10. **Inspection** — `inspect_video.py` + contact sheet + key frames + close-ups.
+11. **Refinement** — fix the highest-impact defect, re-render only the affected section.
+12. **Final export** — profile render, ffprobe verification, honest report.
+
 ## Choose the renderer
 
 | Artifact | Stack | Why |
@@ -63,8 +95,9 @@ and matches the brief.**
 | Logo, icon, diagram, line art, scalable illustration | SVG (inline or standalone `.svg`) -> PNG | crisp vectors, tiny source, easy recolouring |
 | Generative pattern, particles, procedural raster, data-driven art | Canvas 2D in HTML, or Pillow | direct pixel control, seeded randomness |
 | Motion graphics, kinetic typography, explainer, promo clip | HTML/CSS/JS timeline (`window.__seek(ms)`) -> frames -> ffmpeg | exact frame control, no dropped frames, editable timing |
+| 3D product / logo / exploded view / flyby / GLB model | Three.js templates in `assets/three/` (vendored, offline) | PBR materials, real camera, deterministic seek |
 | Math / technical animation | Manim only if already installed, else Canvas/JS | purpose-built, but not worth installing for one clip |
-| 3D / shaders | Three.js/WebGL only if the concept needs 3D | higher complexity; keep materials simple |
+| Edit footage, images, text, audio (cut/trim/transitions/captions/grade/mix) | `scripts/render_timeline.py` + timeline JSON | reproducible edit, ffmpeg quality, verification |
 | Final encode, audio, GIF/WebM | FFmpeg | reliable, high-quality, scriptable |
 
 Details, templates, Pillow fallback and audio recipes: `references/render-recipes.md`.
@@ -72,14 +105,15 @@ Details, templates, Pillow fallback and audio recipes: `references/render-recipe
 ## Quality modes
 
 `--mode` sets production defaults (explicit flags override it). Modes change the *workflow*, not
-just resolution — see `references/quality-modes.md`.
+just resolution — see `references/quality-modes.md`. Both spellings are accepted:
+`fast`/`FAST`, `balanced`/`BALANCED`, `professional`/`pro`/`PRO`, `cinematic`/`extreme`/`EXTREME`.
 
 | Mode | Use when | Stills | Video | Workflow |
 |---|---|---|---|---|
-| `fast` | iterating, drafts | scale 1.5, CRF 20 | veryfast, JPEG q90 | 1 preview pass, automated QA only |
-| `balanced` | default deliverable | scale 2, CRF 17 | medium, JPEG q95 | 1-2 passes, QA + visual check |
-| `professional` | client-facing | scale 2 + supersample 2, CRF 15 | slow, supersample 2 | 2-3 passes, QA + key frames |
-| `cinematic` | hero piece | scale 2 + supersample 2, CRF 14 | slow, supersample 2, motion blur 4 | 3 passes, key frames at every beat |
+| `fast` (FAST) | iterating, drafts | scale 1.5, CRF 20 | veryfast, JPEG q90 | 1 preview pass, automated QA only |
+| `balanced` (BALANCED) | default deliverable | scale 2, CRF 17 | medium, JPEG q95 | 1-2 passes, QA + visual check |
+| `professional` (PRO) | client-facing | scale 2 + supersample 2, CRF 15 | slow, supersample 2 | 2-3 passes, QA + key frames |
+| `cinematic` (EXTREME) | hero piece | scale 2 + supersample 2, CRF 14 | slow, supersample 2, motion blur 4 | 3 passes, key frames at every beat |
 
 ## Renderer quick reference
 
@@ -96,6 +130,13 @@ python "<skill-dir>\scripts\render_html.py" --html teaser.html --out teaser.mp4 
 
 # automated QA (exit 1 on a P0)
 python "<skill-dir>\scripts\qa_check.py" --html teaser.html --width 1080 --height 1920 --duration 6 --out teaser.mp4
+
+# footage edit: analyze -> timeline -> render -> inspect
+python "<skill-dir>\scripts\media_analyze.py" --input clip.mp4 --out analysis.json --contact-sheet clip-sheet.jpg
+python "<skill-dir>\scripts\timeline.py" validate project.json
+python "<skill-dir>\scripts\render_timeline.py" --timeline project.json --out final.mp4 `
+  --profile youtube-1080p --contact-sheet sheet.jpg --metadata report.json
+python "<skill-dir>\scripts\inspect_video.py" --input final.mp4 --contact-sheet sheet.jpg --closeups crops
 ```
 
 Useful flags: `--mode`, `--time <s>` (still from a timeline), `--supersample N`, `--motion-blur N`,
@@ -137,6 +178,18 @@ of the 20 modules in `assets/components/`. Index and pitfalls: `references/compo
 **Styles:** `<link rel="stylesheet" href="/__skill__/styles/premium-product.css">` gives you
 `--bg --ink --accent --font-display --ease-out --grain ...`. Guide: `references/styles.md`.
 
+**3D templates:** `assets/three/turntable.html`, `logo-reveal.html`, `exploded-view.html`,
+`flyby.html`, `gltf-viewer.html` (GLB/glTF models — set `window.C2V_CONFIG.model`). Three.js r170
+is vendored under `assets/vendor/` (offline, MIT). Render them with `render_html.py` like any scene.
+
+**Timeline engine:** `scripts/timeline.py` (schema, validate, trim/split/move/duplicate/speed) and
+`scripts/render_timeline.py` (multi-track video/audio/image/text, transitions, effects, ducking,
+subtitles, export profiles, ffprobe verification). Schema and examples: `knowledge/06-timeline-engine.md`.
+
+**Colour / audio / subtitle tools:** `scripts/color_tools.py` (histogram, waveform, parade,
+vectorscope, shot match), `scripts/audio_tools.py` (loudness, waveform, chain recipes),
+`scripts/subtitles.py` (SRT/VTT validate, shift, rescale, ASS burn-in).
+
 ## Quality rules that move the needle
 
 Full rationale, style recipes, easing table and defect->fix table: `references/quality-playbook.md`.
@@ -168,12 +221,23 @@ words x 0.25 s + 0.4 s; 9:16 safe areas top 12% / bottom 25% / right 6%; <= 3 fl
 **Encoding** — stills 2x device scale PNG (or JPG >= 92); video even dimensions, `libx264`,
 CRF 16-18 (14-16 for dark smooth gradients), `yuv420p`, `+faststart`; never upscale a low-res render.
 
+**Editing** — cut on motion; one idea per cut; J/L cuts for sound; straight cuts before animated
+transitions; match shots before grading; duck music under voice; captions <= 20 chars/s.
+
 ## Reference map (progressive disclosure)
 
-Read only what the task needs.
+Read only what the task needs. `knowledge/` holds the professional editing deep-dives (16-section
+format); `references/` holds operational docs and craft guides; `knowledge/genres/` holds 15
+genre playbooks.
 
 | When you need... | Read |
 |---|---|
+| creative brief, storytelling, media analysis | `knowledge/01-creative-brief.md`, `02-storytelling.md`, `03-media-analysis.md` |
+| editing theory, timeline engine, cuts & transitions | `knowledge/05-editing-theory.md`, `06-timeline-engine.md`, `07-cuts-and-transitions.md` |
+| animation curves, camera, masking, compositing | `knowledge/08-animation-curves.md`, `13-cinematic-camera.md`, `15-masking-and-tracking.md`, `16-compositing.md` |
+| colour science, grading, audio, beat sync, subtitles | `knowledge/19-color-science.md`, `20-color-grading.md`, `21-audio-mixing.md`, `22-beat-synchronization.md`, `23-subtitles.md` |
+| temporal consistency, self-correction | `knowledge/25-temporal-consistency.md`, `27-self-correction.md` |
+| genre playbooks (15) | `knowledge/genres/01-product-advertisement.md` ... `15-data-visualization.md` |
 | craft rules, spec template, easing, defect->fix | `references/quality-playbook.md` |
 | commands, templates, Pillow fallback, audio, troubleshooting | `references/render-recipes.md` |
 | the inspection loop and delivery gate | `references/qa-checklist.md` |
@@ -199,6 +263,11 @@ Read only what the task needs.
   - `<slug>.png` and/or `<slug>.mp4`
   - source: `<slug>.html` (or `.py` / `.svg` / project folder)
   - video QA: `<slug>-contact.jpg`, `keys/` (optional but recommended)
+- **Footage-edit projects** (only the parts that apply):
+  - `output/final.mp4`, `output/thumbnail.png`, `output/source/` (timeline JSON + scene sources),
+    `output/project.json` (timeline), `output/creative-brief.json`, `output/previews/`
+    (contact sheet, keyframes, closeups), `output/subtitles/`, `output/audio/`,
+    `output/quality-report.json`, `output/render-report.json`
 - **Final reply:** lead with the delivered files; one line of specs per file (pixel size,
   duration/fps, codec); the exact re-render command; assumptions (invented copy, chosen palette,
   silent video); an honest note on what was inspected or remains imperfect; 2-3 editable knobs
@@ -222,6 +291,10 @@ Read only what the task needs.
 - **Render too slow** -> `--mode fast`, draft at 720p/30 fps, `--workers auto`, `--cache-dir`,
   reduce particle counts and blur radii on full-frame layers.
 - **Banding in dark gradients** -> add 2-4% grain, more gradient stops, encode CRF 14-16.
+- **Timeline validation errors** -> `timeline.py validate project.json`; fix `E_*` (overlap, missing
+  source, transition duration) before rendering.
+- **Timeline render verification fails** -> read `VERIFY ISSUE` in the report (size/duration
+  mismatch); check profile vs. timeline canvas and clip durations.
 - **No feasible visual** -> say what code rendering cannot do (e.g. photoreal portraits) and offer
   the closest graphic direction; never silently call an image model.
 
@@ -246,3 +319,10 @@ brand Ember & Oak — code-rendered, no AI image generator."
   `ember-oak-contact.jpg` + `keys/` for QA.
 - Sources `ember-oak-poster.html`, `ember-oak-teaser.html`; re-render commands as above; poster,
   contact sheet and end-frame key frame inspected before delivery.
+
+**Footage example:** "Cut my 3 clips into a 12-second vertical reel with captions and music."
+
+**Output:** `output/final.mp4` (1080x1920, 12.0 s, 30 fps, H.264, AAC 192k, −14 LUFS),
+`output/project.json` (timeline), `output/previews/contact-sheet.jpg`, `output/subtitles/subs.srt`,
+`output/render-report.json`; re-render: `python scripts/render_timeline.py --timeline output/project.json
+--out output/final.mp4 --profile vertical-1080p`; assumptions and inspection notes in the reply.

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>B04 — kinetic typography</title>
+<!--
+  SPEC: 1080x1920, 6 s, 30 fps. Kinetic type: "Make it / move. / Make it / matter."
+  Beats: line1 0.2, line2 1.1, line3 2.2, line4 3.1, accent 4.2 (hold to 6.0).
+  Palette: #0c0e12 bg, #f2f4f8 ink, #ff5a3c accent. Font: Segoe UI Black / Georgia italic.
+-->
+<style>
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #0c0e12; }
+  .stage { position: absolute; inset: 0; }
+  .line { position: absolute; left: 90px; right: 90px; font-family: "Segoe UI", Arial, sans-serif;
+          font-weight: 800; color: #f2f4f8; letter-spacing: -0.035em; line-height: 0.98; }
+  .line span { display: inline-block; overflow: hidden; vertical-align: bottom; }
+  .line i { display: inline-block; font-style: normal; }
+  .l1 { top: 420px; font-size: 168px; }
+  .l2 { top: 600px; font-size: 168px; }
+  .l3 { top: 900px; font-size: 168px; }
+  .l4 { top: 1080px; font-size: 168px; }
+  .accent { color: #ff5a3c; font-family: Georgia, "Times New Roman", serif;
+            font-style: italic; font-weight: 700; }
+  .rule { position: absolute; left: 90px; top: 1320px; height: 6px; width: 0;
+          background: #ff5a3c; border-radius: 3px; }
+  .tag { position: absolute; left: 90px; top: 1380px; font: 500 30px/1.4 "Segoe UI", Arial, sans-serif;
+         color: #8b95a5; letter-spacing: 0.16em; text-transform: uppercase; }
+  .grain { position: absolute; inset: 0; opacity: 0.05; pointer-events: none;
+           background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>"); }
+</style>
+<script src="/__skill__/components/timeline.js"></script>
+</head>
+<body>
+<div class="stage">
+  <div class="line l1" id="l1"><span><i>Make it</i></span></div>
+  <div class="line l2" id="l2"><span><i>move.</i></span></div>
+  <div class="line l3" id="l3"><span><i>Make it</i></span></div>
+  <div class="line l4" id="l4"><span><i class="accent">matter.</i></span></div>
+  <div class="rule" id="rule"></div>
+  <div class="tag" id="tag">code2vid · kinetic type</div>
+  <div class="grain"></div>
+</div>
+<script>
+(function () {
+  const { ease, seg } = C2V.core;
+  const lines = [
+    { el: document.getElementById('l1'), at: 0.2 },
+    { el: document.getElementById('l2'), at: 1.1 },
+    { el: document.getElementById('l3'), at: 2.2 },
+    { el: document.getElementById('l4'), at: 3.1 },
+  ];
+  const rule = document.getElementById('rule');
+  const tag = document.getElementById('tag');
+  window.__seek = (ms) => {
+    const t = ms / 1000;
+    lines.forEach(({ el, at }) => {
+      const p = ease.outExpo(seg(t, at, at + 0.7));
+      el.querySelector('i').style.transform = `translateY(${(1 - p) * 112}%)`;
+    });
+    const pRule = ease.inOutCubic(seg(t, 4.2, 5.0));
+    rule.style.width = `${pRule * 420}px`;
+    tag.style.opacity = String(ease.outCubic(seg(t, 4.4, 5.0)));
+    // subtle drift so the frame is never static
+    document.querySelector('.stage').style.transform =
+      `translateY(${-8 * ease.inOutSine(seg(t, 0, 6))}px)`;
+  };
+  window.__ready = Promise.resolve();
+  window.__seek(0);
+})();
+</script>
+</body>
+</html>

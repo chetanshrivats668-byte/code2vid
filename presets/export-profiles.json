@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "description": "Export profiles for render_timeline.py. CLI flags override profile values. loudnorm is the integrated LUFS target (null = off).",
+  "profiles": {
+    "youtube-1080p": {
+      "width": 1920, "height": 1080, "fps": 30,
+      "vcodec": "libx264", "crf": 18, "preset": "slow", "pix_fmt": "yuv420p",
+      "acodec": "aac", "abitrate": "192k", "ar": 48000, "loudnorm": -14,
+      "container": "mp4", "faststart": true
+    },
+    "youtube-4k": {
+      "width": 3840, "height": 2160, "fps": 30,
+      "vcodec": "libx264", "crf": 18, "preset": "slow", "pix_fmt": "yuv420p",
+      "acodec": "aac", "abitrate": "256k", "ar": 48000, "loudnorm": -14,
+      "container": "mp4", "faststart": true
+    },
+    "vertical-1080p": {
+      "width": 1080, "height": 1920, "fps": 30,
+      "vcodec": "libx264", "crf": 18, "preset": "slow", "pix_fmt": "yuv420p",
+      "acodec": "aac", "abitrate": "192k", "ar": 48000, "loudnorm": -14,
+      "container": "mp4", "faststart": true
+    },
+    "square-1080": {
+      "width": 1080, "height": 1080, "fps": 30,
+      "vcodec": "libx264", "crf": 18, "preset": "slow", "pix_fmt": "yuv420p",
+      "acodec": "aac", "abitrate": "192k", "ar": 48000, "loudnorm": -14,
+      "container": "mp4", "faststart": true
+    },
+    "portrait-4x5": {
+      "width": 1080, "height": 1350, "fps": 30,
+      "vcodec": "libx264", "crf": 18, "preset": "slow", "pix_fmt": "yuv420p",
+      "acodec": "aac", "abitrate": "192k", "ar": 48000, "loudnorm": -14,
+      "container": "mp4", "faststart": true
+    },
+    "cinema-21x9": {
+      "width": 2560, "height": 1080, "fps": 24,
+      "vcodec": "libx264", "crf": 17, "preset": "slow", "pix_fmt": "yuv420p",
+      "acodec": "aac", "abitrate": "256k", "ar": 48000, "loudnorm": -16,
+      "container": "mp4", "faststart": true
+    },
+    "web-720p": {
+      "width": 1280, "height": 720, "fps": 30,
+      "vcodec": "libx264", "crf": 22, "preset": "medium", "pix_fmt": "yuv420p",
+      "acodec": "aac", "abitrate": "128k", "ar": 48000, "loudnorm": -14,
+      "container": "mp4", "faststart": true
+    },
+    "archival": {
+      "width": 1920, "height": 1080, "fps": 30,
+      "vcodec": "libx264", "crf": 12, "preset": "veryslow", "pix_fmt": "yuv420p",
+      "acodec": "aac", "abitrate": "320k", "ar": 48000, "loudnorm": null,
+      "container": "mp4", "faststart": true
+    },
+    "interchange": {
+      "width": 1920, "height": 1080, "fps": 30,
+      "vcodec": "prores_ks", "profile": "3", "pix_fmt": "yuv422p10le",
+      "acodec": "pcm_s16le", "ar": 48000, "loudnorm": null,
+      "container": "mov"
+    },
+    "transparent-webm": {
+      "width": 1920, "height": 1080, "fps": 30,
+      "vcodec": "libvpx-vp9", "crf": 30, "pix_fmt": "yuva420p",
+      "acodec": "libopus", "abitrate": "128k", "ar": 48000, "loudnorm": null,
+      "container": "webm"
+    },
+    "gif": {
+      "width": 640, "height": 360, "fps": 15,
+      "container": "gif"
+    }
+  }
+}

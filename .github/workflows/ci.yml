@@ -44,7 +44,7 @@ jobs:
         run: choco install ffmpeg -y --no-progress
 
       - name: Compile check
-        run: python -m py_compile scripts/render_html.py scripts/qa_check.py scripts/package_skill.py
+        run: python -m py_compile scripts/render_html.py scripts/qa_check.py scripts/package_skill.py scripts/timeline.py scripts/render_timeline.py scripts/media_analyze.py scripts/color_tools.py scripts/audio_tools.py scripts/subtitles.py scripts/inspect_video.py scripts/music_sync.py scripts/reference_media.py
 
       - name: Run tests
         run: python -m unittest discover -s tests -v
@@ -58,3 +58,18 @@ jobs:
           python scripts/render_html.py --html assets/scene.html --out smoke.mp4 --width 320 --height 400 --fps 10 --duration 1 --workers 2
           python scripts/qa_check.py --html assets/scene.html --width 540 --height 675 --out smoke.png --json > qa.json
           cat qa.json
+
+      - name: Smoke timeline render
+        shell: bash
+        run: |
+          ffmpeg -y -v error -f lavfi -i testsrc2=size=320x180:rate=30 -t 2 -c:v libx264 -pix_fmt yuv420p smoke-clip.mp4
+          python scripts/timeline.py new --out smoke-tl.json --width 320 --height 180 --fps 30
+          python - <<'PY'
+          import json
+          tl = json.load(open("smoke-tl.json"))
+          tl["tracks"][0]["clips"].append({"id": "c1", "source": "smoke-clip.mp4", "start": 0, "duration": 1.5, "in": 0})
+          json.dump(tl, open("smoke-tl.json", "w"), indent=2)
+          PY
+          python scripts/timeline.py validate smoke-tl.json
+          python scripts/render_timeline.py --timeline smoke-tl.json --out smoke-tl.mp4 --quiet
+          python scripts/inspect_video.py --input smoke-tl.mp4 --out smoke-inspect.json

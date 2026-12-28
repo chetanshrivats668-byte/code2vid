@@ -17,8 +17,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-INCLUDE = ["SKILL.md", "README.md", "CHANGELOG.md", "requirements.txt"]
-INCLUDE_DIRS = ["references", "scripts", "assets"]
+INCLUDE = ["SKILL.md", "README.md", "CHANGELOG.md", "requirements.txt", "LICENSE", "SECURITY.md"]
+INCLUDE_DIRS = ["references", "knowledge", "scripts", "assets", "presets"]
 EXCLUDE_NAMES = {"__pycache__", ".DS_Store", "Thumbs.db"}
 EXCLUDE_SUFFIXES = {".pyc", ".pyo"}
 

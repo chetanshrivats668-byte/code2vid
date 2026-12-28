@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>code2vid 3D template — logo reveal</title>
+<!--
+  Metallic 3D logo reveal: extruded chevron mark, light sweep, dolly-in.
+  Render: python scripts/render_html.py --html assets/three/logo-reveal.html \
+            --out logo.mp4 --width 1920 --height 1080 --fps 30 --duration 4
+  Edit: COLORS, SHAPE points, TIMING below.
+-->
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0a0c10; }
+  canvas { display: block; }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "/__skill__/vendor/three.module.min.js",
+    "three/addons/": "/__skill__/vendor/addons/"
+} }
+</script>
+<script src="/__skill__/components/timeline.js"></script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const COLORS = { metal: 0xe8c37a, floor: 0x0b0d11, bg: 0x0a0c10, rim: 0x9fc4ff };
+const TIMING = { inAt: 0.3, inDur: 0.9, sweepAt: 1.2, sweepDur: 1.4 };
+
+const W = window.innerWidth, H = window.innerHeight;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(COLORS.bg);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const aspect = W / H;
+const BASE_DIST = aspect < 1 ? 5.2 / aspect * 0.8 : 5.2;
+const camera = new THREE.PerspectiveCamera(32, aspect, 0.1, 100);
+camera.position.set(0, 0.2, BASE_DIST);
+camera.lookAt(0, 0, 0);
+
+const key = new THREE.DirectionalLight(0xffffff, 2.0);
+key.position.set(3, 4, 5);
+scene.add(key);
+const rim = new THREE.DirectionalLight(COLORS.rim, 1.8);
+rim.position.set(-4, 2, -3);
+scene.add(rim);
+const sweep = new THREE.PointLight(0xffffff, 0, 12);
+sweep.position.set(-4, 1.5, 2.5);
+scene.add(sweep);
+scene.add(new THREE.AmbientLight(0x404652, 0.5));
+
+const floor = new THREE.Mesh(
+  new THREE.CircleGeometry(7, 64),
+  new THREE.MeshStandardMaterial({ color: COLORS.floor, roughness: 0.5, metalness: 0.25 })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = -1.35;
+scene.add(floor);
+
+// Extruded chevron mark
+const shape = new THREE.Shape();
+shape.moveTo(-1.0, 0.85);
+shape.lineTo(0.05, 0.85);
+shape.lineTo(1.0, 0);
+shape.lineTo(0.05, -0.85);
+shape.lineTo(-1.0, -0.85);
+shape.lineTo(-0.05, 0);
+shape.closePath();
+const geo = new THREE.ExtrudeGeometry(shape, {
+  depth: 0.32, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 4,
+});
+geo.center();
+const logo = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+  color: COLORS.metal, metalness: 1, roughness: 0.16,
+}));
+logo.position.y = 0.1;
+scene.add(logo);
+
+const ease = window.C2V.core.ease;
+const seg = window.C2V.core.seg;
+
+window.__seek = (ms) => {
+  const t = ms / 1000;
+  const p = ease.outBack(seg(t, TIMING.inAt, TIMING.inAt + TIMING.inDur));
+  logo.scale.setScalar(0.55 + 0.45 * p);
+  logo.rotation.y = -0.7 + 0.95 * ease.outCubic(seg(t, TIMING.inAt, TIMING.inAt + 1.6));
+  logo.rotation.x = 0.12 * Math.sin(t * 0.8);
+  const sp = seg(t, TIMING.sweepAt, TIMING.sweepAt + TIMING.sweepDur);
+  sweep.position.x = -4 + 8 * sp;
+  sweep.intensity = Math.sin(sp * Math.PI) * 60;
+  const dolly = 1 - 0.14 * ease.inOutSine(seg(t, 0, 4));
+  camera.position.set(0, 0.2, BASE_DIST * dolly);
+  camera.lookAt(0, 0.05, 0);
+  renderer.render(scene, camera);
+};
+window.__ready = Promise.resolve();
+window.__seek(0);
+</script>
+</body>
+</html>

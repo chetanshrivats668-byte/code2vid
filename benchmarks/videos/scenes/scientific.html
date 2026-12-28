@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>B05 — scientific explanation</title>
+<!--
+  SPEC: 1920x1080, 8 s, 30 fps. "Why the sky is blue" — Rayleigh scattering diagram.
+  Beats: title 0.3, sun 0.8, rays 1.6, scatter 3.0, caption 4.6 (hold to 8.0).
+  Palette: #0a0e14 bg, #eef2f7 ink, #6fb7ff blue, #ffb454 warm. Font: Segoe UI.
+-->
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #0a0e14; }
+  canvas { position: absolute; inset: 0; }
+  .title { position: absolute; left: 110px; top: 84px; font: 700 64px/1.1 "Segoe UI", Arial, sans-serif;
+           color: #eef2f7; letter-spacing: -0.02em; }
+  .caption { position: absolute; left: 110px; bottom: 96px; max-width: 900px;
+             font: 400 30px/1.5 "Segoe UI", Arial, sans-serif; color: #9fb2c4; }
+  .caption b { color: #6fb7ff; font-weight: 600; }
+  .formula { position: absolute; right: 110px; bottom: 96px; font: italic 400 34px/1.4 Georgia, serif;
+             color: #eef2f7; }
+</style>
+<script src="/__skill__/components/timeline.js"></script>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<div class="title" id="title">Why the sky is blue</div>
+<div class="caption" id="caption">Air molecules scatter <b>short wavelengths</b> far more than long ones —
+  Rayleigh scattering scales as 1/λ⁴. Blue light bounces across the sky; red passes straight through.</div>
+<div class="formula" id="formula">I ∝ 1 / λ⁴</div>
+<script>
+(function () {
+  const { ease, seg, rng } = C2V.core;
+  const ctx = document.getElementById('c').getContext('2d');
+  const title = document.getElementById('title');
+  const caption = document.getElementById('caption');
+  const formula = document.getElementById('formula');
+  const rand = rng(11);
+  const scatterAngles = Array.from({ length: 26 }, () => rand() * Math.PI * 2);
+  const scatterSpeeds = Array.from({ length: 26 }, () => 0.6 + rand() * 0.9);
+  const sun = { x: 300, y: 560 };
+  const atmo = { x: 1180, y: 560, r: 190 };
+
+  function draw(t) {
+    ctx.clearRect(0, 0, 1920, 1080);
+    // sun
+    const pSun = ease.outBack(seg(t, 0.8, 1.5));
+    const sunR = 70 * pSun;
+    const g = ctx.createRadialGradient(sun.x, sun.y, 4, sun.x, sun.y, sunR * 2.4);
+    g.addColorStop(0, 'rgba(255, 220, 150, 0.95)');
+    g.addColorStop(0.4, 'rgba(255, 180, 84, 0.55)');
+    g.addColorStop(1, 'rgba(255, 180, 84, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(sun.x, sun.y, sunR * 2.4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffd27a';
+    ctx.beginPath(); ctx.arc(sun.x, sun.y, sunR, 0, Math.PI * 2); ctx.fill();
+    // white light rays toward the atmosphere
+    const pRays = ease.outCubic(seg(t, 1.6, 2.8));
+    ctx.lineWidth = 3;
+    for (let i = 0; i < 5; i++) {
+      const y = sun.y - 60 + i * 30;
+      const x0 = sun.x + 80;
+      const x1 = x0 + (atmo.x - atmo.r - 40 - x0) * pRays;
+      ctx.strokeStyle = 'rgba(255, 240, 210, 0.55)';
+      ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+    }
+    // atmosphere
+    const pAtmo = ease.outCubic(seg(t, 1.2, 2.2));
+    ctx.strokeStyle = 'rgba(111, 183, 255, 0.5)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(atmo.x, atmo.y, atmo.r, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = `rgba(111, 183, 255, ${0.08 * pAtmo})`;
+    ctx.beginPath(); ctx.arc(atmo.x, atmo.y, atmo.r, 0, Math.PI * 2); ctx.fill();
+    // scattered blue rays
+    const pScatter = ease.outCubic(seg(t, 3.0, 4.4));
+    if (pScatter > 0) {
+      scatterAngles.forEach((a, i) => {
+        const len = (atmo.r + 40 + scatterSpeeds[i] * 120) * pScatter;
+        const x1 = atmo.x + Math.cos(a) * len;
+        const y1 = atmo.y + Math.sin(a) * len;
+        ctx.strokeStyle = `rgba(111, 183, 255, ${0.5 * pScatter})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(atmo.x, atmo.y); ctx.lineTo(x1, y1); ctx.stroke();
+      });
+    }
+    // red light passing straight through
+    const pRed = ease.outCubic(seg(t, 3.4, 4.8));
+    if (pRed > 0) {
+      ctx.strokeStyle = 'rgba(255, 110, 90, 0.75)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(atmo.x - atmo.r, atmo.y);
+      ctx.lineTo(atmo.x - atmo.r + (atmo.r * 2 + 520) * pRed, atmo.y);
+      ctx.stroke();
+    }
+    // labels
+    ctx.font = '600 26px "Segoe UI", Arial, sans-serif';
+    ctx.fillStyle = '#9fb2c4';
+    ctx.fillText('sunlight', sun.x - 40, sun.y + 120);
+    ctx.fillStyle = '#6fb7ff';
+    ctx.fillText('atmosphere', atmo.x - 70, atmo.y - atmo.r - 24);
+    ctx.fillStyle = '#ff8a78';
+    ctx.fillText('red passes through', atmo.x + atmo.r + 60, atmo.y - 18);
+  }
+
+  window.__seek = (ms) => {
+    const t = ms / 1000;
+    draw(t);
+    title.style.opacity = String(ease.outCubic(seg(t, 0.3, 0.9)));
+    title.style.transform = `translateY(${(1 - ease.outCubic(seg(t, 0.3, 0.9))) * 18}px)`;
+    caption.style.opacity = String(ease.outCubic(seg(t, 4.6, 5.4)));
+    formula.style.opacity = String(ease.outCubic(seg(t, 5.0, 5.8)));
+  };
+  window.__ready = Promise.resolve();
+  window.__seek(0);
+})();
+</script>
+</body>
+</html>

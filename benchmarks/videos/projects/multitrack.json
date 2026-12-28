@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "name": "B11-multitrack-edit",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "background": "#0a0c10",
+  "tracks": [
+    {
+      "id": "v1",
+      "type": "video",
+      "name": "Main",
+      "clips": [
+        {"id": "c1", "source": "../assets/footage/doc-a.mp4", "start": 0.0, "duration": 4.0, "in": 0.0,
+         "effects": [{"type": "eq", "params": {"brightness": 0.02, "contrast": 1.05}}]},
+        {"id": "c2", "source": "../assets/footage/doc-b.mp4", "start": 4.0, "duration": 4.0, "in": 0.0,
+         "transition_in": {"type": "crossfade", "duration": 0.5},
+         "effects": [{"type": "eq", "params": {"brightness": 0.03, "contrast": 1.06, "saturation": 1.05}}]},
+        {"id": "c3", "source": "../assets/footage/doc-c.mp4", "start": 8.0, "duration": 4.0, "in": 0.0,
+         "transition_in": {"type": "crossfade", "duration": 0.5},
+         "effects": [{"type": "eq", "params": {"brightness": 0.02, "contrast": 1.04}}]}
+      ]
+    },
+    {
+      "id": "t1",
+      "type": "text",
+      "name": "Titles",
+      "clips": [
+        {"id": "title", "start": 0.5, "duration": 3.0,
+         "text": {"content": "MULTI-TRACK EDIT", "size": 84, "color": "#f2f4f8", "stroke": 2,
+                  "stroke_color": "#000000", "align": "center"},
+         "transform": {"anchor": "center", "y": -60}, "fade_in": 0.4, "fade_out": 0.4},
+        {"id": "lower2", "start": 4.6, "duration": 2.8,
+         "text": {"content": "Scene 2 — Mandelbrot", "size": 40, "color": "#f2f4f8", "stroke": 2,
+                  "stroke_color": "#000000", "align": "left", "background": "#0a0c10cc"},
+         "transform": {"anchor": "bottom-left", "x": 90, "y": -90}, "fade_in": 0.3, "fade_out": 0.3},
+        {"id": "lower3", "start": 8.6, "duration": 2.8,
+         "text": {"content": "Scene 3 — Life", "size": 40, "color": "#f2f4f8", "stroke": 2,
+                  "stroke_color": "#000000", "align": "left", "background": "#0a0c10cc"},
+         "transform": {"anchor": "bottom-left", "x": 90, "y": -90}, "fade_in": 0.3, "fade_out": 0.3}
+      ]
+    },
+    {
+      "id": "a1",
+      "type": "audio",
+      "name": "Pad",
+      "clips": [
+        {"id": "pad", "source": "../assets/audio/pad.wav", "start": 0.0, "duration": 12.0, "in": 0.0,
+         "audio": {"gain_db": -10, "fade_in": 0.5, "fade_out": 1.0}}
+      ]
+    },
+    {
+      "id": "a2",
+      "type": "audio",
+      "name": "Beat",
+      "clips": [
+        {"id": "beat", "source": "../assets/audio/beat-120.wav", "start": 0.0, "duration": 12.0, "in": 0.0,
+         "audio": {"gain_db": -16, "fade_in": 0.5, "fade_out": 1.0}}
+      ]
+    }
+  ],
+  "audio": {"master_gain_db": 0},
+  "subtitles": {"file": "multitrack.srt",
+                "style": {"font": "Segoe UI", "size": 42, "outline": 2, "margin_v": 70}},
+  "export": {"profile": "youtube-1080p"}
+}

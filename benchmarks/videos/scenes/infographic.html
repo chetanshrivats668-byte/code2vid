@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>B12 — animated infographic</title>
+<!--
+  SPEC: 1920x1080, 8 s, 30 fps. "A day, in hours" — donut chart + stat cards.
+  Data is illustrative (labelled). Beats: title 0.3, donut 1.0, cards 2.6, note 5.0.
+  Palette: #0e1116 bg, #eef2f7 ink, #ffb454 amber, #6fb7ff blue, #4ade80 green, #ff5a8a pink.
+-->
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #0e1116; }
+  .title { position: absolute; left: 110px; top: 76px; font: 700 60px/1.1 "Segoe UI", Arial, sans-serif;
+           color: #eef2f7; letter-spacing: -0.02em; }
+  .sub { position: absolute; left: 110px; top: 152px; font: 400 28px/1.4 "Segoe UI", Arial, sans-serif;
+         color: #8b95a5; }
+  canvas { position: absolute; left: 110px; top: 250px; }
+  .legend { position: absolute; left: 760px; top: 300px; display: flex; flex-direction: column; gap: 26px; }
+  .row { display: flex; align-items: center; gap: 18px; font: 500 30px/1 "Segoe UI", Arial, sans-serif;
+         color: #eef2f7; }
+  .dot { width: 20px; height: 20px; border-radius: 6px; }
+  .row span { color: #8b95a5; font-weight: 400; margin-left: 8px; }
+  .cards { position: absolute; left: 110px; right: 110px; top: 760px; display: flex; gap: 40px; }
+  .card { flex: 1; padding: 30px 34px; border-radius: 20px; background: #141a22;
+          border: 1px solid #222c38; }
+  .card b { display: block; font: 700 56px/1 "Segoe UI", Arial, sans-serif; color: #eef2f7; }
+  .card span { display: block; margin-top: 10px; font: 400 22px/1.3 "Segoe UI", Arial, sans-serif;
+               color: #8b95a5; letter-spacing: 0.08em; text-transform: uppercase; }
+  .note { position: absolute; left: 110px; bottom: 44px; font: 400 20px/1 "Segoe UI", Arial, sans-serif;
+          color: #5f6b7a; }
+</style>
+<script src="/__skill__/components/timeline.js"></script>
+</head>
+<body>
+<div class="title" id="title">A day, in hours</div>
+<div class="sub" id="sub">Where 24 hours actually go — illustrative data.</div>
+<canvas id="donut" width="560" height="560"></canvas>
+<div class="legend" id="legend">
+  <div class="row"><div class="dot" style="background:#6fb7ff"></div>Sleep <span>8.0 h</span></div>
+  <div class="row"><div class="dot" style="background:#ffb454"></div>Work <span>7.5 h</span></div>
+  <div class="row"><div class="dot" style="background:#4ade80"></div>Life <span>5.0 h</span></div>
+  <div class="row"><div class="dot" style="background:#ff5a8a"></div>Screen <span>3.5 h</span></div>
+</div>
+<div class="cards" id="cards">
+  <div class="card"><b id="c1">8.0</b><span>hours asleep</span></div>
+  <div class="card"><b id="c2">7.5</b><span>hours at work</span></div>
+  <div class="card"><b id="c3">3.5</b><span>hours on screens</span></div>
+</div>
+<div class="note" id="note">Illustrative figures for demonstration — not real survey data.</div>
+<script>
+(function () {
+  const { ease, seg } = C2V.core;
+  const ctx = document.getElementById('donut').getContext('2d');
+  const SEGMENTS = [
+    { label: 'Sleep', hours: 8.0, color: '#6fb7ff' },
+    { label: 'Work', hours: 7.5, color: '#ffb454' },
+    { label: 'Life', hours: 5.0, color: '#4ade80' },
+    { label: 'Screen', hours: 3.5, color: '#ff5a8a' },
+  ];
+  const TOTAL = 24;
+  function drawDonut(t) {
+    ctx.clearRect(0, 0, 560, 560);
+    const cx = 280, cy = 280, r = 190, lw = 64;
+    const p = ease.inOutCubic(seg(t, 1.0, 2.6));
+    let start = -Math.PI / 2;
+    SEGMENTS.forEach((s) => {
+      const sweep = (s.hours / TOTAL) * Math.PI * 2 * p;
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = lw;
+      ctx.lineCap = 'butt';
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, start, start + sweep);
+      ctx.stroke();
+      start += sweep;
+    });
+    // centre label
+    ctx.fillStyle = '#eef2f7';
+    ctx.font = '700 64px "Segoe UI", Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('24 h', cx, cy + 8);
+    ctx.fillStyle = '#8b95a5';
+    ctx.font = '400 22px "Segoe UI", Arial, sans-serif';
+    ctx.fillText('one day', cx, cy + 44);
+  }
+  const cards = Array.from(document.querySelectorAll('.card'));
+  const counters = [
+    { el: document.getElementById('c1'), to: 8.0 },
+    { el: document.getElementById('c2'), to: 7.5 },
+    { el: document.getElementById('c3'), to: 3.5 },
+  ];
+  window.__seek = (ms) => {
+    const t = ms / 1000;
+    drawDonut(t);
+    document.getElementById('title').style.opacity = String(ease.outCubic(seg(t, 0.3, 0.9)));
+    document.getElementById('sub').style.opacity = String(ease.outCubic(seg(t, 0.6, 1.2)));
+    document.getElementById('legend').style.opacity = String(ease.outCubic(seg(t, 1.6, 2.4)));
+    cards.forEach((card, i) => {
+      const p = ease.outCubic(seg(t, 2.6 + i * 0.14, 3.2 + i * 0.14));
+      card.style.opacity = String(p);
+      card.style.transform = `translateY(${(1 - p) * 18}px)`;
+    });
+    counters.forEach(({ el, to }, i) => {
+      const p = ease.outCubic(seg(t, 2.8 + i * 0.14, 4.0 + i * 0.14));
+      el.textContent = (to * p).toFixed(1);
+    });
+    document.getElementById('note').style.opacity = String(ease.outCubic(seg(t, 5.0, 5.6)));
+  };
+  window.__ready = Promise.resolve();
+  window.__seek(0);
+})();
+</script>
+</body>
+</html>

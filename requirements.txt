@@ -2,10 +2,12 @@
 # Install with:  python -m pip install -r requirements.txt
 #
 # playwright  - drives headless Chrome/Edge to render HTML scenes (required)
-# pillow      - contact sheets, supersampling, QA contrast sampling (recommended)
+# pillow      - contact sheets, supersampling, QA contrast sampling, text overlays (recommended)
+# numpy       - colour charts, frame statistics, audio waveform analysis (analysis tools)
 #
 # System requirements (not pip-installable):
 #   - Chrome or Edge installed, OR run: python -m playwright install chromium
-#   - ffmpeg + ffprobe on PATH (video encoding, audio muxing, probing)
+#   - ffmpeg + ffprobe on PATH (video encoding, audio muxing, probing, timeline rendering)
 playwright>=1.40
 pillow>=10.0
+numpy>=1.24

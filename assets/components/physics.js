@@ -61,5 +61,46 @@
     };
   }
 
-  C2V.physics = { spring, projectile, bounce };
+  // Exponential drag: distance travelled after t seconds with initial speed v0 and
+  // drag coefficient k (1/s). Closed form: x(t) = v0/k * (1 - e^(-k t)).
+  function drag(opts) {
+    const o = Object.assign({ v0: 600, k: 4, x0: 0 }, opts || {});
+    return function (t) {
+      if (t <= 0) return o.x0;
+      return o.x0 + (o.v0 / o.k) * (1 - Math.exp(-o.k * t));
+    };
+  }
+
+  // Damped pendulum angle (radians) for small angles: theta0 * e^(-g t) * cos(w t).
+  function pendulum(opts) {
+    const o = Object.assign({ length: 1, gravity: 9.81, angle0: 0.4, damping: 0.15 }, opts || {});
+    const w = Math.sqrt(o.gravity / o.length);
+    return function (t) {
+      if (t <= 0) return o.angle0;
+      return o.angle0 * Math.exp(-o.damping * t) * Math.cos(w * t);
+    };
+  }
+
+  // 1D collision with a wall and restitution: position of a body launched at v0
+  // toward a wall at `wall`, bouncing back with restitution e (bounded, deterministic).
+  function collide(opts) {
+    const o = Object.assign({ x0: 0, v0: 400, wall: 500, restitution: 0.6, minSpeed: 20 }, opts || {});
+    return function (t) {
+      if (t <= 0) return o.x0;
+      let x = o.x0, v = o.v0, tt = t;
+      for (let i = 0; i < 16; i++) {
+        if (Math.abs(v) < o.minSpeed) return x;
+        const dir = v > 0 ? 1 : -1;
+        const dist = dir > 0 ? o.wall - x : x - o.wall;
+        const hit = dist / Math.abs(v);
+        if (tt <= hit) return x + v * tt;
+        tt -= hit;
+        x = o.wall;
+        v = -v * o.restitution;
+      }
+      return x;
+    };
+  }
+
+  C2V.physics = { spring, projectile, bounce, drag, pendulum, collide };
 })(window);

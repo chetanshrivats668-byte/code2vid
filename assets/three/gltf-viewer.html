@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>code2vid 3D template — GLB/glTF model viewer</title>
+<!--
+  Loads a local GLB/glTF model (e.g. exported by code23d) on a studio stage with
+  turntable orbit, PBR environment and optional skeletal animation playback.
+
+  Usage: copy this file next to your model (or pass --asset-root DIR) and set
+  C2V_CONFIG.model to the model path relative to the scene folder.
+    python scripts/render_html.py --html my-product.html --out product.mp4 \
+      --width 1920 --height 1080 --fps 30 --duration 6 --asset-root ./models
+  The model must be served from the scene folder or an --asset-root (network is blocked).
+-->
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0a0c10; }
+  canvas { display: block; }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "/__skill__/vendor/three.module.min.js",
+    "three/addons/": "/__skill__/vendor/addons/"
+} }
+</script>
+<script src="/__skill__/components/timeline.js"></script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// ---- EDIT THIS CONFIG ------------------------------------------------------
+window.C2V_CONFIG = {
+  model: "model.glb",        // path relative to the scene folder / asset root
+  scale: 1.0,                // uniform scale multiplier
+  spin: 0.35,                // turntable rad/s (0 = no spin)
+  cameraDistance: 5.0,       // camera distance (auto-framed if null)
+  cameraHeight: 0.6,
+  background: "#0a0c10",
+  animation: null,           // clip name to play, or null for the first clip
+  animationSpeed: 1.0,
+  floor: true,
+};
+// ----------------------------------------------------------------------------
+
+const cfg = window.C2V_CONFIG;
+const W = window.innerWidth, H = window.innerHeight;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(cfg.background);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const aspect = W / H;
+const camera = new THREE.PerspectiveCamera(32, aspect, 0.05, 200);
+camera.position.set(0, cfg.cameraHeight, cfg.cameraDistance || 5);
+camera.lookAt(0, 0, 0);
+
+const key = new THREE.DirectionalLight(0xffffff, 2.2);
+key.position.set(3, 4, 5);
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x9fc4ff, 1.5);
+rim.position.set(-4, 2, -3);
+scene.add(rim);
+scene.add(new THREE.AmbientLight(0x404652, 0.55));
+
+if (cfg.floor) {
+  const floor = new THREE.Mesh(
+    new THREE.CircleGeometry(8, 64),
+    new THREE.MeshStandardMaterial({ color: 0x0b0d11, roughness: 0.55, metalness: 0.2 })
+  );
+  floor.rotation.x = -Math.PI / 2;
+  scene.add(floor);
+}
+
+const pivot = new THREE.Group();
+scene.add(pivot);
+let mixer = null;
+let clipAction = null;
+let baseDistance = cfg.cameraDistance || 5;
+
+const loader = new GLTFLoader();
+window.__ready = new Promise((resolve, reject) => {
+  loader.load(cfg.model, (gltf) => {
+    const root = gltf.scene;
+    root.scale.setScalar(cfg.scale);
+    pivot.add(root);
+    // Auto-frame: centre the model and fit the camera to its bounding sphere
+    const box = new THREE.Box3().setFromObject(root);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    root.position.sub(center);
+    const radius = Math.max(size.x, size.y, size.z) * 0.5 || 1;
+    if (!cfg.cameraDistance) {
+      const fov = THREE.MathUtils.degToRad(camera.fov);
+      baseDistance = (radius / Math.sin(fov / 2)) * 1.15;
+    }
+    if (gltf.animations && gltf.animations.length) {
+      mixer = new THREE.AnimationMixer(root);
+      const clip = cfg.animation
+        ? gltf.animations.find((c) => c.name === cfg.animation) || gltf.animations[0]
+        : gltf.animations[0];
+      clipAction = mixer.clipAction(clip);
+      clipAction.play();
+    }
+    resolve();
+  }, undefined, (err) => {
+    console.error("GLTF load failed: " + (err && err.message ? err.message : err));
+    reject(err);
+  });
+});
+
+window.__seek = (ms) => {
+  const t = ms / 1000;
+  pivot.rotation.y = t * cfg.spin;
+  if (mixer && clipAction) {
+    mixer.setTime(t * cfg.animationSpeed);
+  }
+  camera.position.set(0, cfg.cameraHeight, baseDistance);
+  camera.lookAt(0, 0, 0);
+  renderer.render(scene, camera);
+};
+window.__ready.then(() => window.__seek(0)).catch(() => {});
+</script>
+</body>
+</html>

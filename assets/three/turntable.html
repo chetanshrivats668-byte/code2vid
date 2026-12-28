@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>code2vid 3D template — product turntable</title>
+<!--
+  Premium product turntable (procedural wristwatch) on a dark studio stage.
+  Render: python scripts/render_html.py --html assets/three/turntable.html \
+            --out watch.mp4 --width 1080 --height 1920 --fps 30 --duration 6
+  Edit: COLORS, ORBIT_SPEED, PUSH below.
+-->
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0a0c10; }
+  canvas { display: block; }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "/__skill__/vendor/three.module.min.js",
+    "three/addons/": "/__skill__/vendor/addons/"
+} }
+</script>
+<script src="/__skill__/components/timeline.js"></script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const COLORS = {
+  case: 0xd9dde3, bezel: 0xc4c9d1, dial: 0x0d1015, accent: 0xd6ff3f,
+  strap: 0x15181d, floor: 0x0b0d11, marker: 0xe8ecf2,
+};
+const ORBIT_SPEED = 0.35;   // rad/s turntable rotation
+const PUSH = 0.08;          // slow camera push-in over the clip
+
+const W = window.innerWidth, H = window.innerHeight;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0a0c10);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(30, W / H, 0.1, 100);
+const aspect = W / H;
+const BASE_DIST = aspect < 1 ? 5.4 / aspect * 0.85 : 5.4;   // pull back on portrait canvases
+camera.position.set(0, 0.55, BASE_DIST);
+camera.lookAt(0, 0, 0);
+
+const key = new THREE.DirectionalLight(0xffffff, 2.2);
+key.position.set(3, 4, 5);
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x9fc4ff, 1.6);
+rim.position.set(-4, 2, -3);
+scene.add(rim);
+scene.add(new THREE.AmbientLight(0x404652, 0.6));
+
+const floor = new THREE.Mesh(
+  new THREE.CircleGeometry(6, 64),
+  new THREE.MeshStandardMaterial({ color: COLORS.floor, roughness: 0.55, metalness: 0.2 })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = -1.55;
+scene.add(floor);
+const shadowCanvas = document.createElement('canvas');
+shadowCanvas.width = shadowCanvas.height = 256;
+const sctx = shadowCanvas.getContext('2d');
+const grad = sctx.createRadialGradient(128, 128, 10, 128, 128, 128);
+grad.addColorStop(0, 'rgba(0,0,0,0.55)');
+grad.addColorStop(1, 'rgba(0,0,0,0)');
+sctx.fillStyle = grad;
+sctx.fillRect(0, 0, 256, 256);
+const shadow = new THREE.Mesh(
+  new THREE.PlaneGeometry(3.4, 3.4),
+  new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shadowCanvas),
+                                transparent: true, depthWrite: false })
+);
+shadow.rotation.x = -Math.PI / 2;
+shadow.position.y = -1.54;
+scene.add(shadow);
+
+// --- Procedural wristwatch -------------------------------------------------
+const watch = new THREE.Group();
+const metal = new THREE.MeshStandardMaterial({ color: COLORS.case, metalness: 1, roughness: 0.22 });
+const bezelMat = new THREE.MeshStandardMaterial({ color: COLORS.bezel, metalness: 1, roughness: 0.12 });
+const dialMat = new THREE.MeshStandardMaterial({ color: COLORS.dial, metalness: 0.4, roughness: 0.35 });
+const accentMat = new THREE.MeshStandardMaterial({ color: COLORS.accent, metalness: 0.6, roughness: 0.3 });
+const strapMat = new THREE.MeshStandardMaterial({ color: COLORS.strap, metalness: 0.1, roughness: 0.85 });
+const markerMat = new THREE.MeshStandardMaterial({ color: COLORS.marker, metalness: 0.8, roughness: 0.3 });
+
+const caseMesh = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.3, 64), metal);
+caseMesh.rotation.x = Math.PI / 2;
+watch.add(caseMesh);
+const bezel = new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.07, 24, 64), bezelMat);
+bezel.position.z = 0.15;
+watch.add(bezel);
+const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.02, 64), dialMat);
+dial.rotation.x = Math.PI / 2;
+dial.position.z = 0.16;
+watch.add(dial);
+for (let i = 0; i < 12; i++) {
+  const a = (i / 12) * Math.PI * 2;
+  const marker = new THREE.Mesh(
+    new THREE.BoxGeometry(i % 3 === 0 ? 0.09 : 0.05, 0.16, 0.02), markerMat);
+  marker.position.set(Math.sin(a) * 0.74, Math.cos(a) * 0.74, 0.18);
+  marker.rotation.z = -a;
+  watch.add(marker);
+}
+const hourHand = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.5, 0.02), markerMat);
+hourHand.geometry.translate(0, 0.22, 0);
+hourHand.position.z = 0.2;
+watch.add(hourHand);
+const minuteHand = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.72, 0.02), accentMat);
+minuteHand.geometry.translate(0, 0.32, 0);
+minuteHand.position.z = 0.22;
+watch.add(minuteHand);
+const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.16, 24), metal);
+crown.rotation.z = Math.PI / 2;
+crown.position.set(1.08, 0, 0);
+watch.add(crown);
+const strapTop = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.5, 0.1), strapMat);
+strapTop.position.set(0, 1.55, -0.02);
+watch.add(strapTop);
+const strapBottom = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.5, 0.1), strapMat);
+strapBottom.position.set(0, -1.55, -0.02);
+watch.add(strapBottom);
+watch.position.y = 0.05;
+scene.add(watch);
+
+// --- Deterministic seek ----------------------------------------------------
+window.__seek = (ms) => {
+  const t = ms / 1000;
+  watch.rotation.y = t * ORBIT_SPEED;
+  hourHand.rotation.z = -t * 0.35;
+  minuteHand.rotation.z = -t * 2.1;
+  const push = 1 - PUSH * (t / 6);
+  camera.position.set(Math.sin(t * 0.22) * 0.9, 0.55, BASE_DIST * push);
+  camera.lookAt(0, 0.05, 0);
+  renderer.render(scene, camera);
+};
+window.__ready = Promise.resolve();
+window.__seek(0);
+</script>
+</body>
+</html>

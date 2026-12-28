@@ -1,0 +1,165 @@
+{
+  "tool": "code2vid",
+  "version": "3.0.0",
+  "timestamp": "2026-12-28T18:49:59",
+  "suite": "benchmark-videos-v1",
+  "verified": 12,
+  "items": [
+    {
+      "file": "B01-wristwatch-ad.mp4",
+      "bytes": 1983495,
+      "duration": 6.0,
+      "video": {
+        "codec": "h264",
+        "width": 1080,
+        "height": 1920,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": null
+    },
+    {
+      "file": "B02-tech-launch.mp4",
+      "bytes": 3765912,
+      "duration": 8.0,
+      "video": {
+        "codec": "h264",
+        "width": 1920,
+        "height": 1080,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": null
+    },
+    {
+      "file": "B03-documentary.mp4",
+      "bytes": 41783186,
+      "duration": 10.0,
+      "video": {
+        "codec": "h264",
+        "width": 1920,
+        "height": 1080,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": {
+        "codec": "aac",
+        "channels": 2,
+        "sample_rate": "48000"
+      }
+    },
+    {
+      "file": "B04-kinetic-type.mp4",
+      "bytes": 2272830,
+      "duration": 6.0,
+      "video": {
+        "codec": "h264",
+        "width": 1080,
+        "height": 1920,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": null
+    },
+    {
+      "file": "B05-scientific.mp4",
+      "bytes": 358178,
+      "duration": 8.0,
+      "video": {
+        "codec": "h264",
+        "width": 1920,
+        "height": 1080,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": null
+    },
+    {
+      "file": "B06-gaming-montage.mp4",
+      "bytes": 8219984,
+      "duration": 8.0,
+      "video": {
+        "codec": "h264",
+        "width": 1920,
+        "height": 1080,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": {
+        "codec": "aac",
+        "channels": 2,
+        "sample_rate": "48000"
+      }
+    },
+    {
+      "file": "B07-beat-viz.mp4",
+      "bytes": 969450,
+      "duration": 8.0,
+      "video": {
+        "codec": "h264",
+        "width": 1080,
+        "height": 1080,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": null
+    },
+    {
+      "file": "B08-explainer.mp4",
+      "bytes": 338170,
+      "duration": 10.0,
+      "video": {
+        "codec": "h264",
+        "width": 1920,
+        "height": 1080,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": null
+    },
+    {
+      "file": "B09-spaceship-flyby.mp4",
+      "bytes": 1199956,
+      "duration": 8.0,
+      "video": {
+        "codec": "h264",
+        "width": 1920,
+        "height": 1080,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": null
+    },
+    {
+      "file": "B10-smartphone-ad.mp4",
+      "bytes": 2902546,
+      "duration": 6.0,
+      "video": {
+        "codec": "h264",
+        "width": 1080,
+        "height": 1920,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": null
+    },
+    {
+      "file": "B11-multitrack-edit.mp4",
+      "bytes": 55272744,
+      "duration": 12.0,
+      "video": {
+        "codec": "h264",
+        "width": 1920,
+        "height": 1080,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": {
+        "codec": "aac",
+        "channels": 2,
+        "sample_rate": "48000"
+      }
+    },
+    {
+      "file": "B12-infographic.mp4",
+      "bytes": 208553,
+      "duration": 8.0,
+      "video": {
+        "codec": "h264",
+        "width": 1920,
+        "height": 1080,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": null
+    }
+  ]
+}

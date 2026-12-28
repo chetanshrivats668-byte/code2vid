@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "name": "B06-gaming-montage",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "background": "#0a0c10",
+  "tracks": [
+    {
+      "id": "v1",
+      "type": "video",
+      "name": "Main",
+      "clips": [
+        {"id": "c1", "source": "../assets/footage/game-a.mp4", "start": 0.0, "duration": 1.2, "in": 0.0},
+        {"id": "c2", "source": "../assets/footage/game-b.mp4", "start": 1.2, "duration": 1.2, "in": 0.0,
+         "transition_in": {"type": "slideleft", "duration": 0.15}},
+        {"id": "c3", "source": "../assets/footage/game-c.mp4", "start": 2.4, "duration": 1.2, "in": 0.0,
+         "transition_in": {"type": "slideleft", "duration": 0.15}},
+        {"id": "c4", "source": "../assets/footage/game-a.mp4", "start": 3.6, "duration": 0.8, "in": 1.0,
+         "speed": 1.5, "transition_in": {"type": "slideleft", "duration": 0.15}},
+        {"id": "c5", "source": "../assets/footage/game-b.mp4", "start": 4.4, "duration": 0.8, "in": 1.0,
+         "speed": 1.5, "transition_in": {"type": "slideleft", "duration": 0.15}},
+        {"id": "c6", "source": "../assets/footage/game-c.mp4", "start": 5.2, "duration": 0.8, "in": 1.0,
+         "speed": 2.0, "transition_in": {"type": "slideleft", "duration": 0.15}},
+        {"id": "c7", "source": "../assets/footage/game-a.mp4", "start": 6.0, "duration": 2.0, "in": 2.0,
+         "transition_in": {"type": "slideleft", "duration": 0.15}}
+      ]
+    },
+    {
+      "id": "t1",
+      "type": "text",
+      "name": "Callouts",
+      "clips": [
+        {"id": "clutch", "start": 3.6, "duration": 0.8,
+         "text": {"content": "CLUTCH", "size": 120, "color": "#ffd23f", "stroke": 4,
+                  "stroke_color": "#000000", "align": "center"},
+         "transform": {"anchor": "center", "y": -120}, "fade_in": 0.08, "fade_out": 0.12},
+        {"id": "gg", "start": 6.2, "duration": 1.6,
+         "text": {"content": "GG", "size": 140, "color": "#f2f4f8", "stroke": 4,
+                  "stroke_color": "#000000", "align": "center"},
+         "transform": {"anchor": "center"}, "fade_in": 0.15, "fade_out": 0.3}
+      ]
+    },
+    {
+      "id": "a1",
+      "type": "audio",
+      "name": "Music",
+      "clips": [
+        {"id": "beat", "source": "../assets/audio/beat-120.wav", "start": 0.0, "duration": 8.0, "in": 0.0,
+         "audio": {"gain_db": -4, "fade_in": 0.05, "fade_out": 0.4}}
+      ]
+    }
+  ],
+  "audio": {"master_gain_db": 0},
+  "export": {"profile": "youtube-1080p"}
+}

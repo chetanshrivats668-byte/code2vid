@@ -1,14 +1,23 @@
 # code2vid
 
-**Make images and videos by writing code — no AI image or video generation models.**
+**Give any AI agent the brain of a professional video editor.**
 
-code2vid is an agent skill that turns a creative brief into a rendered PNG or MP4 by authoring
-HTML/CSS/SVG/Canvas/WebGL and executing it locally. The output is deterministic, editable and
-reproducible: change the copy, the palette or the timing and re-render with one command.
+code2vid is an agent skill that turns a creative brief into a rendered image or video — by
+authoring code and executing it locally, or by editing real footage through a reproducible
+JSON timeline. No AI image/video generation models, no paid APIs, no desktop editors.
 
 ```
-brief  ->  spec  ->  scene code  ->  render  ->  inspect  ->  fix  ->  deliver
+brief -> plan -> scene code or timeline -> render -> inspect -> fix -> deliver
 ```
+
+## Two engines, one skill
+
+| Engine | Script | Use for |
+|---|---|---|
+| **Scene renderer** | `scripts/render_html.py` | original visuals: HTML/CSS/SVG/Canvas/WebGL/Three.js -> PNG/MP4/WebM/GIF |
+| **Timeline renderer** | `scripts/render_timeline.py` | editing footage, images, text, audio from a timeline JSON |
+
+They compose: render a scene to MP4, then use it as a clip in a timeline.
 
 ## Why code instead of a generator
 
@@ -22,8 +31,9 @@ brief  ->  spec  ->  scene code  ->  render  ->  inspect  ->  fix  ->  deliver
 | Photorealism | no | yes |
 
 Use code2vid for posters, thumbnails, social cards, editorial layouts, logos, diagrams, charts,
-kinetic typography, explainers, product ads and motion graphics. Do not use it for photoreal
-people, animals or places.
+kinetic typography, explainers, product ads, motion graphics, 3D product scenes — and for
+cutting, grading, captioning and mixing real footage. Do not use it for photoreal people,
+animals or places.
 
 ## Install
 
@@ -35,7 +45,7 @@ python -m pip install -r requirements.txt
 #    Otherwise (ask the user first):
 python -m playwright install chromium
 
-# 3. ffmpeg + ffprobe on PATH (video, audio, probing)
+# 3. ffmpeg + ffprobe on PATH (video, audio, probing, timeline rendering)
 ffmpeg -version
 ```
 
@@ -49,7 +59,7 @@ Then copy or symlink this folder into your agent's skills directory:
 
 `SKILL.md` is the entry point. See `references/agent-compatibility.md` for what was tested.
 
-## Quick start
+## Quick start — original visuals
 
 ```powershell
 # still: 1080x1350 at 2x -> 2160x2700 PNG
@@ -66,36 +76,63 @@ python scripts\qa_check.py --html assets\scene.html --width 1080 --height 1350 -
 
 `assets/scene.html` is a working starter with the spec comment, tokens, beat table and `__seek`.
 
+## Quick start — footage editing
+
+```powershell
+# 1. analyze the source before editing
+python scripts\media_analyze.py --input clip.mp4 --out analysis.json --contact-sheet clip-sheet.jpg
+
+# 2. create and validate a timeline
+python scripts\timeline.py new --out project.json --width 1920 --height 1080 --fps 30
+python scripts\timeline.py validate project.json
+
+# 3. render with an export profile (ffprobe-verified)
+python scripts\render_timeline.py --timeline project.json --out final.mp4 `
+  --profile youtube-1080p --contact-sheet sheet.jpg --metadata report.json
+
+# 4. inspect the result
+python scripts\inspect_video.py --input final.mp4 --contact-sheet sheet.jpg --closeups crops
+```
+
+Timeline schema, transitions, effects, ducking and subtitles: `knowledge/06-timeline-engine.md`.
+
 ## What's in the box
 
 ```
-SKILL.md                     agent entry point: 11-step workflow, modes, reference map
+SKILL.md                     agent entry point: routing, workflows, modes, reference map
 README.md                    this file
 CHANGELOG.md                 version history
-requirements.txt             playwright + pillow
+LICENSE                      MIT
+SECURITY.md                  what the renderer does and does not protect
+CONTRIBUTING.md              how to contribute
+PLAN.md / PROGRESS.md        upgrade plan and resumable checklist
+requirements.txt             playwright + pillow + numpy
 scripts/
-  render_html.py             renderer: HTML -> PNG/JPG/MP4/WebM/GIF
+  render_html.py             scene renderer: HTML -> PNG/JPG/MP4/WebM/GIF
   qa_check.py                objective QA: layout, contrast, frames, determinism, file specs
-  reference_media.py         image/video reference contact sheets for visual inspection
-  music_sync.py              audio onset candidates and estimated BPM for scene timing
+  timeline.py                timeline engine: schema, validation, trim/split/move/duplicate/speed
+  render_timeline.py         timeline renderer: multi-track edit, transitions, audio, subtitles
+  media_analyze.py           media analysis: fps/VFR, loudness, scenes, exposure, flicker
+  color_tools.py             histogram/waveform/parade/vectorscope charts, shot matching
+  audio_tools.py             loudness targets, waveform preview, mixing chain recipes
+  subtitles.py               SRT/VTT validate/shift/rescale, ASS burn-in conversion
+  inspect_video.py           footage QA: black/freeze/flicker/duplicates, close-ups
+  reference_media.py         image/video reference contact sheets
+  music_sync.py              audio onset candidates and estimated BPM
   package_skill.py           rebuilds code2vid.skill (zip)
 assets/
   scene.html                 starter scene (still + video)
   components/*.js            20 deterministic visual components
   styles/*.css               18 style token presets
-references/
-  quality-playbook.md        craft rules, spec template, easing, defect->fix
-  render-recipes.md          commands, templates, Pillow fallback, audio, troubleshooting
-  qa-checklist.md            inspection loop and delivery gate
-  quality-modes.md           what fast/balanced/professional/cinematic change
-  styles.md                  18 styles: composition, type, colour, motion, pitfalls
-  components.md              component APIs and pitfalls
-  security.md                what the renderer does and does not protect
-  platform-notes.md          Windows / macOS / Linux specifics
-  agent-compatibility.md     tested vs expected agents
-  design/*.md                20 design references (typography, colour, motion, ...)
-benchmarks/                  22 tasks, rubric, harness, measured results
-tests/                       unittest suite (renderer + QA)
+  three/*.html               5 Three.js templates (turntable, logo, exploded, flyby, glTF)
+  vendor/                    vendored Three.js r170 (MIT, offline)
+knowledge/                   professional editing deep-dives (16-section format)
+  01..27 numbered docs + genres/ (15 playbooks) + README index
+references/                  operational docs + design/ craft guides (29 files)
+presets/export-profiles.json platform export profiles
+benchmarks/                  22 prompt tasks + 12 rendered benchmark videos (benchmarks/videos/)
+showcase/                    local gallery (index.html + build_manifest.py)
+tests/                       unittest suite (72 tests)
 ```
 
 ## CLI reference
@@ -105,7 +142,7 @@ tests/                       unittest suite (renderer + QA)
 | Flag | Default | Notes |
 |---|---|---|
 | `--html` `--out` `--width` `--height` | required | output extension picks still vs video |
-| `--mode` | – | `fast` / `balanced` / `professional` / `cinematic` |
+| `--mode` | – | `fast` / `balanced` / `professional` / `cinematic` (aliases: `pro`, `extreme`) |
 | `--scale` | 2 (stills) | device scale factor; video is always 1 |
 | `--supersample N` | 1 | render N x larger, Lanczos downsample |
 | `--motion-blur N` | 1 | video: N sub-frames per frame (180-degree shutter) |
@@ -129,43 +166,29 @@ tests/                       unittest suite (renderer + QA)
 | `--browser` `--browser-path` `--ffmpeg` `--ffprobe` | auto / – | environment overrides |
 | `--quiet` `--version` | – | |
 
-Exit codes: `0` ok, `1` render error, `2` usage error. Error codes are listed in
-`references/security.md`.
+### `scripts/render_timeline.py`
 
-### `scripts/qa_check.py`
+| Flag | Default | Notes |
+|---|---|---|
+| `--timeline` `--out` | required | timeline JSON -> .mp4/.webm/.mov/.gif |
+| `--profile` | timeline `export.profile` | `presets/export-profiles.json` |
+| `--mode` | – | `fast` / `balanced` / `professional` / `extreme` |
+| `--width` `--height` `--fps` `--crf` `--preset` | profile | overrides |
+| `--audio-bitrate` `--loudnorm` `--no-loudnorm` | profile | audio overrides |
+| `--contact-sheet` `--key-frames` `--key-times` `--png-sequence` | – | QA artifacts |
+| `--metadata` `--json` `--quiet` | – | render report |
+| `--keep-temp` `--temp-dir` | – | intermediates |
 
-```powershell
-python scripts\qa_check.py --html scene.html --width 1080 --height 1920 --duration 6 --out teaser.mp4
-```
+### Other tools
 
-Checks: text off-canvas, clipped, too small, overlapping, 9:16 safe area, **measured contrast**,
-blank frames, frozen frames, "nothing moves", determinism, JS errors, missing assets, blocked
-network, output dimensions/duration/fps/codec/pix_fmt/audio. `--json` for machine output,
-`--strict` to fail on P1, `--no-contrast` to skip the contrast pass.
-
-### `scripts/reference_media.py`
-
-Create a contact sheet from one or more user-provided images or videos. Video frames are sampled
-evenly; images are included once. The sheet is for visual inspection and does not modify a scene.
-
-```powershell
-python scripts\reference_media.py --reference moodboard.png --reference sample-clip.mp4 `
-  --out reference-sheet.jpg
-```
-
-Use `--frames-per-video 8` to sample more moments. Requires Pillow and FFmpeg/FFprobe for video.
-
-### Motion curves and music sync
-
-`assets/components/timeline.js` includes editable cubic-Bezier velocity curves and a speed helper.
-For a local soundtrack, generate reviewable onset candidates:
-
-```powershell
-python scripts\music_sync.py --audio track.wav --out music-sync.json
-```
-
-Copy chosen `onsets_seconds` into the scene's beat table and pass the same track to
-`render_html.py --audio track.wav`. Detection is an aid; confirm the chosen markers by listening.
+- `scripts/timeline.py` — `new`, `validate`, `info`, `trim`, `split`, `move`, `duplicate`, `speed`.
+- `scripts/media_analyze.py` — `--input`, `--out`, `--contact-sheet`, `--thumbs-dir`, `--samples`, `--scene-threshold`, `--json`.
+- `scripts/color_tools.py` — `analyze --input --charts DIR`, `charts --input --out DIR`, `match --input A --input B`.
+- `scripts/audio_tools.py` — `analyze --input --waveform`, `loudness --input --target -14`, `chain --preset voice|music|podcast|broadcast|ducking`.
+- `scripts/subtitles.py` — `validate`, `convert --out .ass`, `shift --offset`, `rescale --factor`, `to-vtt`, `to-srt`.
+- `scripts/inspect_video.py` — `--input`, `--out`, `--contact-sheet`, `--key-frames`, `--key-times`, `--closeups`, `--strict`, `--json`.
+- `scripts/qa_check.py` — scene QA: text off-canvas/clipped/too small/overlapping, 9:16 safe area,
+  measured contrast, blank/frozen frames, determinism, JS errors, missing assets, output specs.
 
 ## Scene contract
 
@@ -176,6 +199,14 @@ Copy chosen `onsets_seconds` into the scene's beat table and pass the same track
 - CSS/Web Animations and SVG SMIL are paused and seeked automatically.
 - Components: `<script src="/__skill__/components/timeline.js"></script>` (load first).
 - Styles: `<link rel="stylesheet" href="/__skill__/styles/premium-product.css">`.
+- 3D: import map maps `three` to `/__skill__/vendor/three.module.min.js` (see `assets/three/`).
+
+## Knowledge library
+
+`knowledge/` holds the professional editing intelligence in a 16-section format (objective,
+theory, selection criteria, inputs, math, workflow, code, parameters, best practices, amateur
+mistakes, failure detection, corrections, checklist, acceptance criteria, cross-references,
+sources). Start at `knowledge/README.md` for the index. `knowledge/genres/` has 15 playbooks.
 
 ## Performance
 
@@ -205,6 +236,9 @@ frames near-instant. Full numbers and methodology: `benchmarks/results/`.
 | text clipped | cut copy 20-30%, add line breaks, step down one size |
 | banding in dark gradients | add 2-4% grain, more stops, CRF 14-16 |
 | render too slow | `--mode fast`, `--workers auto`, `--cache-dir`, lower resolution while drafting |
+| timeline `E_OVERLAP` | clips must not overlap; use `transition_in` |
+| timeline `E_MISSING_SOURCE` | fix the `source` path (relative to the timeline file) |
+| timeline `VERIFY ISSUE` | check profile vs. timeline canvas and clip durations |
 
 More: `references/render-recipes.md` §9.
 
@@ -214,15 +248,20 @@ More: `references/render-recipes.md` §9.
 python -m unittest discover -s tests -v
 ```
 
-42 integration tests covering the CLI contract, still/video outputs, transparency, determinism,
-network blocking, error codes, caching, audio muxing, and every QA detection. CI runs them on
+72 tests: 42 integration tests for the scene renderer + QA, 30 for the timeline engine,
+subtitles, media analysis, render smoke, determinism and error handling. CI runs them on
 Ubuntu, Windows and macOS (`.github/workflows/ci.yml`).
 
-## Benchmarks
+## Benchmarks and showcase
 
-`benchmarks/` contains 22 standardized prompt tasks, a scoring rubric, a harness, and measured
-results. The skill workflow builds each deliverable from the user's current brief and requirements.
+- `benchmarks/` — 22 standardized prompt tasks, rubric, harness, measured results.
+- `benchmarks/videos/` — the 12 rendered benchmark videos (scene + timeline engines),
+  procedural footage generator, harness and measured results.
+- `showcase/index.html` — local gallery of the rendered benchmark videos with real specs
+  (`python showcase/build_manifest.py` refreshes it from the latest run).
 
 ## License
 
-Not yet specified by the repository owner. Do not redistribute without their permission.
+MIT — see `LICENSE`. Vendored Three.js r170 is MIT (`assets/vendor/THREE-LICENSE.txt`).
+
+

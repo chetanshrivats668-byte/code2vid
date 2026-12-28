@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>B08 — educational explainer</title>
+<!--
+  SPEC: 1920x1080, 10 s, 30 fps. "How HTTPS works" — 3 steps + recap.
+  Beats: title 0.3, step1 1.2, step2 3.6, step3 6.0, recap 8.2 (hold to 10.0).
+  Palette: #0d1117 bg, #eef2f7 ink, #4ade80 green accent, #6fb7ff blue. Font: Segoe UI.
+-->
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #0d1117; }
+  .title { position: absolute; left: 110px; top: 80px; font: 700 58px/1.1 "Segoe UI", Arial, sans-serif;
+           color: #eef2f7; letter-spacing: -0.02em; }
+  .sub { position: absolute; left: 110px; top: 156px; font: 400 28px/1.4 "Segoe UI", Arial, sans-serif;
+         color: #8b95a5; }
+  .node { position: absolute; top: 430px; width: 300px; height: 190px; border-radius: 20px;
+          border: 2px solid #2a3442; background: #121821; display: flex; flex-direction: column;
+          align-items: center; justify-content: center; gap: 10px; }
+  .node b { font: 700 30px/1 "Segoe UI", Arial, sans-serif; color: #eef2f7; }
+  .node span { font: 400 20px/1 "Segoe UI", Arial, sans-serif; color: #8b95a5; letter-spacing: 0.1em;
+               text-transform: uppercase; }
+  .browser { left: 160px; }
+  .server { right: 160px; }
+  .wire { position: absolute; left: 460px; right: 460px; top: 525px; height: 2px; background: #2a3442; }
+  .packet { position: absolute; top: 512px; width: 28px; height: 28px; border-radius: 50%;
+            background: #6fb7ff; box-shadow: 0 0 24px rgba(111, 183, 255, 0.6); }
+  .step { position: absolute; left: 110px; right: 110px; top: 720px; text-align: center; }
+  .step .num { font: 700 22px/1 "Segoe UI", Arial, sans-serif; color: #4ade80; letter-spacing: 0.2em; }
+  .step .txt { margin-top: 14px; font: 600 40px/1.25 "Segoe UI", Arial, sans-serif; color: #eef2f7; }
+  .step .note { margin-top: 10px; font: 400 26px/1.4 "Segoe UI", Arial, sans-serif; color: #8b95a5; }
+  .recap { position: absolute; left: 0; right: 0; top: 470px; text-align: center; }
+  .recap b { display: block; font: 700 72px/1.1 "Segoe UI", Arial, sans-serif; color: #eef2f7;
+             letter-spacing: -0.02em; }
+  .recap span { display: block; margin-top: 18px; font: 400 30px/1.4 "Segoe UI", Arial, sans-serif;
+                color: #4ade80; }
+  .lock { position: absolute; left: 50%; top: 300px; transform: translateX(-50%); font-size: 64px; }
+</style>
+<script src="/__skill__/components/timeline.js"></script>
+</head>
+<body>
+<div class="title" id="title">How HTTPS works</div>
+<div class="sub" id="sub">Three steps between your browser and the server.</div>
+<div class="node browser" id="browser"><b>Browser</b><span>you</span></div>
+<div class="node server" id="server"><b>Server</b><span>website</span></div>
+<div class="wire" id="wire"></div>
+<div class="packet" id="packet"></div>
+<div class="step" id="step">
+  <div class="num" id="stepNum">STEP 1</div>
+  <div class="txt" id="stepTxt">You connect</div>
+  <div class="note" id="stepNote">The browser asks the server for a secure channel.</div>
+</div>
+<div class="recap" id="recap"><b>3 steps. Every secure connection.</b><span>handshake · certificate · encryption</span></div>
+<script>
+(function () {
+  const { ease, seg } = C2V.core;
+  const $ = (id) => document.getElementById(id);
+  const STEPS = [
+    { at: 1.2, num: 'STEP 1', txt: 'You connect', note: 'The browser asks the server for a secure channel.' },
+    { at: 3.6, num: 'STEP 2', txt: 'The server proves who it is', note: 'A certificate signed by a trusted authority.' },
+    { at: 6.0, num: 'STEP 3', txt: 'Everything is encrypted', note: 'A shared key locks the conversation.' },
+  ];
+  window.__seek = (ms) => {
+    const t = ms / 1000;
+    $('title').style.opacity = String(ease.outCubic(seg(t, 0.3, 0.9)));
+    $('sub').style.opacity = String(ease.outCubic(seg(t, 0.6, 1.2)));
+    const pNodes = ease.outCubic(seg(t, 0.8, 1.6));
+    $('browser').style.opacity = String(pNodes);
+    $('server').style.opacity = String(pNodes);
+    $('wire').style.opacity = String(pNodes);
+    // packet travels browser -> server on step 1, back on step 2, both on step 3
+    let px = 0;
+    if (t >= 1.2 && t < 3.6) px = ease.inOutCubic(seg(t, 1.4, 2.6));
+    else if (t >= 3.6 && t < 6.0) px = 1 - ease.inOutCubic(seg(t, 3.8, 5.0));
+    else if (t >= 6.0 && t < 8.2) px = 0.5 + 0.5 * Math.sin((t - 6.0) * 4.2);
+    const packet = $('packet');
+    packet.style.left = `${460 + px * (1920 - 920 - 28)}px`;
+    packet.style.opacity = t >= 1.2 && t < 8.2 ? '1' : '0';
+    packet.style.background = t >= 6.0 ? '#4ade80' : '#6fb7ff';
+    // step text
+    let active = -1;
+    STEPS.forEach((s, i) => { if (t >= s.at) active = i; });
+    const stepEl = $('step');
+    if (active >= 0 && t < 8.2) {
+      const s = STEPS[active];
+      const p = ease.outCubic(seg(t, s.at, s.at + 0.5));
+      stepEl.style.opacity = String(p);
+      stepEl.style.transform = `translateY(${(1 - p) * 16}px)`;
+      $('stepNum').textContent = s.num;
+      $('stepTxt').textContent = s.txt;
+      $('stepNote').textContent = s.note;
+    } else {
+      stepEl.style.opacity = '0';
+    }
+    // recap
+    const pRecap = ease.outCubic(seg(t, 8.2, 8.9));
+    $('recap').style.opacity = String(pRecap);
+    $('recap').style.transform = `translateY(${(1 - pRecap) * 18}px)`;
+    const dim = 1 - 0.75 * pRecap;
+    $('browser').style.opacity = String(pNodes * dim);
+    $('server').style.opacity = String(pNodes * dim);
+    $('wire').style.opacity = String(pNodes * dim);
+  };
+  window.__ready = Promise.resolve();
+  window.__seek(0);
+})();
+</script>
+</body>
+</html>

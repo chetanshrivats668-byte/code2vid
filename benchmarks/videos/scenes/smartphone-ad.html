@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>B10 — premium smartphone advertisement</title>
+<!--
+  SPEC: 1080x1920, 6 s, 30 fps. Dark studio, phone emerges from darkness.
+  Copy: "Quiet power." / "48-hour battery. Titanium body." / CTA "Pre-order".
+  Beats: phone 0.3, headline 1.4, subline 2.4, cta 3.4 (hold to 6.0).
+  Palette: #08090c bg, #f2f4f8 ink, #9fd8ff accent. Font: Segoe UI.
+-->
+<style>
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #08090c; }
+  .stage { position: absolute; inset: 0; transform-origin: 50% 42%; }
+  .glow { position: absolute; left: 50%; top: 640px; width: 900px; height: 900px;
+          margin: -450px 0 0 -450px; border-radius: 50%;
+          background: radial-gradient(circle, rgba(159, 216, 255, 0.16) 0%, rgba(8, 9, 12, 0) 65%); }
+  .phone { position: absolute; left: 50%; top: 640px; width: 380px; height: 760px;
+           margin: -380px 0 0 -190px; border-radius: 58px;
+           background: linear-gradient(160deg, #2a2f38 0%, #14171d 40%, #0c0e12 100%);
+           box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08), 0 40px 120px rgba(0, 0, 0, 0.7),
+                       0 0 90px rgba(159, 216, 255, 0.12); }
+  .screen { position: absolute; inset: 14px; border-radius: 46px;
+            background: radial-gradient(ellipse 80% 60% at 50% 30%, #16324a 0%, #0a121c 70%);
+            overflow: hidden; }
+  .screen::after { content: ""; position: absolute; inset: 0;
+                   background: linear-gradient(115deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 32%); }
+  .island { position: absolute; left: 50%; top: 30px; width: 110px; height: 30px;
+            margin-left: -55px; border-radius: 16px; background: #05060a; }
+  .bump { position: absolute; left: 26px; top: 26px; width: 120px; height: 120px;
+          border-radius: 30px; background: #0a0c10; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.08); }
+  .lens { position: absolute; width: 44px; height: 44px; border-radius: 50%;
+          background: radial-gradient(circle at 35% 35%, #3a4a5e 0%, #0a0e14 70%);
+          box-shadow: inset 0 0 0 2px rgba(255,255,255,0.1); }
+  .lens.a { left: 14px; top: 14px; } .lens.b { right: 14px; top: 14px; } .lens.c { left: 14px; bottom: 14px; }
+  .headline { position: absolute; left: 0; right: 0; top: 1120px; text-align: center;
+              font: 700 104px/1.02 "Segoe UI", Arial, sans-serif; color: #f2f4f8;
+              letter-spacing: -0.035em; }
+  .headline span { display: inline-block; overflow: hidden; vertical-align: bottom; }
+  .headline i { display: inline-block; font-style: normal; }
+  .subline { position: absolute; left: 0; right: 0; top: 1260px; text-align: center;
+             font: 400 36px/1.4 "Segoe UI", Arial, sans-serif; color: #9aa7b8; }
+  .cta { position: absolute; left: 50%; top: 1400px; transform: translateX(-50%);
+         padding: 24px 64px; border-radius: 999px; background: #9fd8ff; color: #06121c;
+         font: 700 32px/1 "Segoe UI", Arial, sans-serif; letter-spacing: 0.02em; }
+  .grain { position: absolute; inset: 0; opacity: 0.05; pointer-events: none;
+           background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>"); }
+</style>
+<script src="/__skill__/components/timeline.js"></script>
+</head>
+<body>
+<div class="stage">
+  <div class="glow" id="glow"></div>
+  <div class="phone" id="phone">
+    <div class="screen"><div class="island"></div></div>
+    <div class="bump"><div class="lens a"></div><div class="lens b"></div><div class="lens c"></div></div>
+  </div>
+  <div class="headline" id="headline"><span><i>Quiet power.</i></span></div>
+  <div class="subline" id="subline">48-hour battery. Titanium body.</div>
+  <div class="cta" id="cta">Pre-order</div>
+  <div class="grain"></div>
+</div>
+<script>
+(function () {
+  const { ease, seg, beats } = C2V.core;
+  const B = beats({ phone: 0.3, headline: 1.4, subline: 2.4, cta: 3.4 });
+  const $ = (id) => document.getElementById(id);
+  window.__seek = (ms) => {
+    const t = ms / 1000;
+    const pPhone = ease.outCubic(B.p(t, 'phone', 1.1));
+    $('phone').style.opacity = String(pPhone);
+    $('phone').style.transform = `translateY(${(1 - pPhone) * 60}px) scale(${0.94 + 0.06 * pPhone})`;
+    $('glow').style.opacity = String(pPhone * 0.9);
+    const pH = ease.outExpo(B.p(t, 'headline', 0.8));
+    $('headline').querySelector('i').style.transform = `translateY(${(1 - pH) * 112}%)`;
+    const pS = ease.outCubic(B.p(t, 'subline', 0.6));
+    $('subline').style.opacity = String(pS);
+    $('subline').style.transform = `translateY(${(1 - pS) * 14}px)`;
+    const pC = ease.outBack(B.p(t, 'cta', 0.5));
+    $('cta').style.opacity = String(Math.min(1, pC));
+    $('cta').style.transform = `translateX(-50%) scale(${0.9 + 0.1 * pC})`;
+    const push = 1 + 0.05 * ease.inOutSine(seg(t, 0, 6));
+    document.querySelector('.stage').style.transform = `scale(${push})`;
+  };
+  window.__ready = Promise.resolve();
+  window.__seek(0);
+})();
+</script>
+</body>
+</html>

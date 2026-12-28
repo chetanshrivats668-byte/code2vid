@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>code2vid — showcase</title>
+<style>
+  :root {
+    --bg: #0b0d12; --panel: #12161d; --line: #222a36; --ink: #eef2f7;
+    --muted: #8b95a5; --accent: #5ee6ff; --ok: #4ade80;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.5 "Segoe UI", system-ui, Arial, sans-serif; }
+  header { padding: 48px 32px 24px; max-width: 1280px; margin: 0 auto; }
+  h1 { margin: 0 0 8px; font-size: 34px; letter-spacing: -0.02em; }
+  .tag { color: var(--muted); font-size: 17px; }
+  .meta { margin-top: 14px; color: var(--muted); font-size: 13px; }
+  .meta b { color: var(--ink); font-weight: 600; }
+  main { max-width: 1280px; margin: 0 auto; padding: 8px 32px 64px;
+         display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 24px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+          overflow: hidden; display: flex; flex-direction: column; }
+  .card video { width: 100%; aspect-ratio: 16 / 9; background: #000; display: block; }
+  .card .body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .card h2 { margin: 0; font-size: 18px; letter-spacing: -0.01em; }
+  .card p { margin: 0; color: var(--muted); font-size: 14px; }
+  .specs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .chip { font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line);
+          color: var(--muted); }
+  .chip.engine { color: var(--accent); border-color: rgba(94, 230, 255, 0.35); }
+  .chip.ok { color: var(--ok); border-color: rgba(74, 222, 128, 0.35); }
+  .links { margin-top: auto; padding-top: 10px; display: flex; gap: 14px; font-size: 13px; }
+  .links a { color: var(--accent); text-decoration: none; }
+  .links a:hover { text-decoration: underline; }
+  footer { max-width: 1280px; margin: 0 auto; padding: 0 32px 48px; color: var(--muted); font-size: 13px; }
+  .empty { padding: 48px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>code2vid showcase</h1>
+  <div class="tag">Give any AI agent the brain of a professional video editor — code-rendered and timeline-edited videos, no generative models.</div>
+  <div class="meta" id="meta"></div>
+</header>
+<main id="grid"></main>
+<footer>
+  Every card plays the actual rendered file from <code>benchmarks/videos/results/output/</code>.
+  Specs, timings and verification come from the render reports — nothing is fabricated.
+  Rebuild this page with <code>python showcase/build_manifest.py</code> after a new benchmark run.
+</footer>
+<script src="manifest.js"></script>
+<script>
+(function () {
+  const data = window.C2V_SHOWCASE;
+  const grid = document.getElementById('grid');
+  const meta = document.getElementById('meta');
+  if (!data || !data.items || !data.items.length) {
+    grid.innerHTML = '<div class="empty">No benchmark run found. Run ' +
+      '<code>python benchmarks/videos/render_videos.py</code> then ' +
+      '<code>python showcase/build_manifest.py</code>.</div>';
+    return;
+  }
+  const s = data.summary || {};
+  meta.innerHTML = `<b>${s.ok || data.items.length}</b> rendered videos · mode <b>${data.mode}</b> · ` +
+    `run <b>${data.timestamp}</b> · source <b>${data.generated_from}</b>`;
+  for (const item of data.items) {
+    const card = document.createElement('article');
+    card.className = 'card';
+    const specs = [];
+    if (item.width && item.height) specs.push(`${item.width}×${item.height}`);
+    if (item.duration) specs.push(`${Number(item.duration).toFixed(1)} s`);
+    if (item.fps) specs.push(`${item.fps} fps`);
+    if (item.codec) specs.push(item.codec);
+    if (item.bytes) specs.push(`${(item.bytes / 1024).toFixed(0)} KB`);
+    card.innerHTML = `
+      <video src="${item.video}" poster="${item.preview || ''}" controls muted loop preload="metadata"></video>
+      <div class="body">
+        <h2>${item.id} — ${item.title}</h2>
+        <p>${item.description}</p>
+        <div class="specs">
+          <span class="chip engine">${item.engine}</span>
+          ${specs.map((x) => `<span class="chip">${x}</span>`).join('')}
+          ${item.verified ? '<span class="chip ok">ffprobe verified</span>' : ''}
+        </div>
+        <div class="links">
+          <a href="${item.video}" download>Download MP4</a>
+          ${item.preview ? `<a href="${item.preview}" target="_blank">Contact sheet</a>` : ''}
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  }
+})();
+</script>
+</body>
+</html>

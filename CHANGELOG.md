@@ -2,7 +2,69 @@
 
 All notable changes to code2vid. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
-## [Unreleased]
+## [3.0.0] — 2026-12-28
+
+The "professional video editor" release: footage editing, a timeline engine, colour/audio/
+subtitle tooling, a knowledge library, 3D templates and 12 rendered benchmark videos.
+
+### Added — footage-editing engine (`scripts/`)
+- `timeline.py` — JSON timeline engine: multi-track schema (video/audio/image/text/graphics),
+  frame/time math, validation (`E_OVERLAP`, `E_MISSING_SOURCE`, `E_TRANSITION_DUR`, …),
+  trim/split/move/duplicate/speed operations, CLI.
+- `render_timeline.py` — timeline renderer: per-clip trim/speed/fit/effects, xfade transitions,
+  text overlays (Pillow), image/video overlays with fades, audio mix with ducking
+  (`sidechaincompress`) and loudnorm, subtitle burn-in, export profiles, ffprobe verification,
+  contact sheet / key frames / PNG sequence, JSON render report.
+- `media_analyze.py` — Stage-2 media analysis: ffprobe facts, VFR heuristic, EBU R128 loudness,
+  black/freeze/silence/scene detection, luma/colour/sharpness stats, frame-difference series
+  (duplicates, flicker), contact sheet + thumbnails, issues with fix hints.
+- `color_tools.py` — histogram, waveform, RGB parade, vectorscope charts; shot-match suggestions
+  (`eq`/`colorbalance` chains toward the median look).
+- `audio_tools.py` — loudness targets, waveform preview, peak/clip detection, mixing chain recipes.
+- `subtitles.py` — SRT/VTT parse/validate/shift/rescale, ASS conversion for styled burn-in,
+  reading-speed and line-length checks.
+- `inspect_video.py` — footage-side QA: black/freeze/flicker/duplicate/loudness checks,
+  contact sheet, key frames, 2x close-up crops.
+- `presets/export-profiles.json` — youtube-1080p/4k, vertical-1080p, square-1080, portrait-4x5,
+  cinema-21x9, web-720p, archival, interchange (ProRes), transparent-webm, gif.
+
+### Added — components and 3D
+- `timeline.js`: elastic/back/circ/quart easings, `anticipate`, `overshoot`, `spring`,
+  `criticallyDamped`.
+- `transitions.js`: `whip`, `zoom`, `light`, `morph` kinds added.
+- `camera.js`: full rig — dolly/truck/pedestal/pan/tilt/orbit/crane/follow, `rackFocus`,
+  `parallax` layers, `focal` length zoom, `fovScale`.
+- `physics.js`: `drag`, `pendulum`, `collide`.
+- Vendored Three.js r170 + RoomEnvironment + GLTFLoader (`assets/vendor/`, MIT).
+- 3D templates: `assets/three/turntable.html`, `logo-reveal.html`, `exploded-view.html`,
+  `flyby.html`, `gltf-viewer.html` (GLB/glTF models).
+
+### Added — knowledge library (`knowledge/`)
+- 17 numbered deep-dives in the 16-section format: creative brief, storytelling, media analysis,
+  editing theory, timeline engine, cuts & transitions, animation curves, cinematic camera,
+  masking & tracking, compositing, colour science, colour grading, audio mixing, beat
+  synchronization, subtitles, temporal consistency, self-correction.
+- 15 genre playbooks (`knowledge/genres/`): product ad, luxury, YouTube long-form, short-form
+  vertical, documentary, gaming montage, anime-style, music video, educational explainer,
+  mathematical animation, corporate motion graphics, technology launch, trailer, animated
+  presentation, data visualization.
+
+### Added — benchmarks, showcase, docs
+- 12 rendered benchmark videos (`benchmarks/videos/`): 9 scene (2 Three.js 3D) + 3 timeline edits,
+  procedural footage/audio generator, harness, measured results, contact sheets.
+- `showcase/` — local gallery (`index.html`, `build_manifest.py`, manifest from real run data).
+- `LICENSE` (MIT), `SECURITY.md`, `CONTRIBUTING.md`, `PLAN.md`, `PROGRESS.md`.
+- `tests/test_timeline.py` — 30 tests (timeline math/validation, subtitles, media analysis,
+  render smoke, determinism, error handling).
+- SKILL.md: task routing, footage-editing workflow, quality-mode aliases (FAST/BALANCED/PRO/EXTREME),
+  knowledge reference map, footage output contract.
+
+### Changed
+- `requirements.txt` adds `numpy` (analysis tools).
+- `package_skill.py` includes `knowledge/`, `presets/`, `LICENSE`, `SECURITY.md`.
+- CI compiles all scripts and runs a timeline smoke render.
+
+## [Unreleased] — 2.0.0 follow-ups
 
 ### Added
 - `scripts/reference_media.py` builds a contact sheet from user-provided local image and video

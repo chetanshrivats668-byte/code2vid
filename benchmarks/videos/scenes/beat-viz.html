@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>B07 — beat-synchronized music visualization</title>
+<!--
+  SPEC: 1080x1080, 8 s, 30 fps. 120 BPM (beat = 0.5 s, bar = 2.0 s).
+  Radial bars pulse on beats; rings expand on downbeats (0, 2, 4, 6 s).
+  Palette: #0b0d12 bg, #7c5cff violet, #5ee6ff cyan, #ff5a8a pink. Font: Segoe UI.
+-->
+<style>
+  html, body { margin: 0; width: 1080px; height: 1080px; overflow: hidden; background: #0b0d12; }
+  canvas { position: absolute; inset: 0; }
+  .label { position: absolute; left: 0; right: 0; bottom: 64px; text-align: center;
+           font: 600 26px/1 "Segoe UI", Arial, sans-serif; color: #8b95a5;
+           letter-spacing: 0.18em; text-transform: uppercase; }
+  .bpm { position: absolute; left: 0; right: 0; top: 64px; text-align: center;
+         font: 700 30px/1 "Segoe UI", Arial, sans-serif; color: #eef2f7; letter-spacing: 0.06em; }
+</style>
+<script src="/__skill__/components/timeline.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1080"></canvas>
+<div class="bpm" id="bpm">120 BPM · 4/4</div>
+<div class="label">beat-synchronized visualization</div>
+<script>
+(function () {
+  const { ease, seg, rng } = C2V.core;
+  const ctx = document.getElementById('c').getContext('2d');
+  const BPM = 120, BEAT = 60 / BPM, BAR = BEAT * 4;
+  const rand = rng(5);
+  const barSeeds = Array.from({ length: 72 }, () => 0.35 + rand() * 0.65);
+  const rings = [];
+  const COLORS = ['#7c5cff', '#5ee6ff', '#ff5a8a'];
+
+  function draw(t) {
+    ctx.clearRect(0, 0, 1080, 1080);
+    const cx = 540, cy = 520;
+    const beatPhase = (t % BEAT) / BEAT;
+    const beatIndex = Math.floor(t / BEAT);
+    const barIndex = Math.floor(t / BAR);
+    const pulse = Math.exp(-beatPhase * 5);                 // 1 -> 0 within a beat
+    const downbeat = beatIndex % 4 === 0;
+    const accent = COLORS[barIndex % COLORS.length];
+    // expanding rings on downbeats
+    if (downbeat && beatPhase < 0.05) rings.push({ t0: t, color: accent });
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const age = t - rings[i].t0;
+      if (age > 1.6) { rings.splice(i, 1); continue; }
+      const p = age / 1.6;
+      ctx.strokeStyle = rings[i].color;
+      ctx.globalAlpha = (1 - p) * 0.5;
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(cx, cy, 150 + p * 380, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    // radial bars
+    const n = barSeeds.length;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+      const wobble = 0.5 + 0.5 * Math.sin(t * 2.2 + i * 0.7);
+      const len = 40 + barSeeds[i] * (60 + 150 * pulse * wobble);
+      const r0 = 150, r1 = r0 + len;
+      ctx.strokeStyle = i % 6 === 0 ? accent : 'rgba(238, 242, 247, 0.75)';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+      ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+      ctx.stroke();
+    }
+    // core
+    const coreR = 96 + 26 * pulse;
+    const g = ctx.createRadialGradient(cx, cy, 8, cx, cy, coreR);
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(0.35, accent);
+    g.addColorStop(1, 'rgba(11, 13, 18, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(cx, cy, coreR, 0, Math.PI * 2); ctx.fill();
+    // beat dots
+    for (let i = 0; i < 4; i++) {
+      const on = i === beatIndex % 4;
+      ctx.fillStyle = on ? accent : 'rgba(139, 149, 165, 0.35)';
+      ctx.beginPath(); ctx.arc(cx - 45 + i * 30, 900, on ? 7 : 5, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  window.__seek = (ms) => {
+    const t = ms / 1000;
+    draw(t);
+    document.getElementById('bpm').style.opacity = String(ease.outCubic(seg(t, 0.2, 0.8)));
+  };
+  window.__ready = Promise.resolve();
+  window.__seek(0);
+})();
+</script>
+</body>
+</html>

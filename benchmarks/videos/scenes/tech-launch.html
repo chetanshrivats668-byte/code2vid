@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>B02 — technology product launch</title>
+<!--
+  SPEC: 1920x1080, 8 s, 30 fps. Dark stage, cyan accent, glowing ring hero.
+  Beats: ring 0.4, headline 1.2, subline 2.6, specs 4.0, cta 5.6 (hold to 8.0).
+  Palette: #07090d bg, #eef2f7 ink, #5ee6ff accent. Fonts: Segoe UI.
+-->
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #07090d; }
+  #stage { position: absolute; inset: 0; transform-origin: 50% 50%; }
+  .bg { position: absolute; inset: 0;
+        background: radial-gradient(ellipse 60% 50% at 50% 42%, #0e1a24 0%, #07090d 70%); }
+  .ring { position: absolute; left: 50%; top: 40%; width: 420px; height: 420px;
+          margin: -210px 0 0 -210px; }
+  .ring svg { width: 100%; height: 100%; overflow: visible; }
+  .orb { position: absolute; left: 50%; top: 40%; width: 150px; height: 150px;
+         margin: -75px 0 0 -75px; border-radius: 50%;
+         background: radial-gradient(circle at 38% 32%, #bff4ff 0%, #5ee6ff 35%, #0b5f78 100%);
+         box-shadow: 0 0 90px 18px rgba(94, 230, 255, 0.35); }
+  .headline { position: absolute; left: 0; right: 0; top: 640px; text-align: center;
+              font: 700 92px/1.02 "Segoe UI", Arial, sans-serif; color: #eef2f7;
+              letter-spacing: -0.03em; }
+  .headline span { display: inline-block; overflow: hidden; vertical-align: bottom; }
+  .headline i { display: inline-block; font-style: normal; }
+  .subline { position: absolute; left: 0; right: 0; top: 760px; text-align: center;
+             font: 400 34px/1.4 "Segoe UI", Arial, sans-serif; color: #9fb2c4;
+             letter-spacing: 0.02em; }
+  .specs { position: absolute; left: 0; right: 0; top: 830px; display: flex;
+           justify-content: center; gap: 90px; }
+  .spec { text-align: center; }
+  .spec b { display: block; font: 700 44px/1 "Segoe UI", Arial, sans-serif; color: #5ee6ff; }
+  .spec span { font: 400 20px/1.6 "Segoe UI", Arial, sans-serif; color: #7d8fa3;
+               letter-spacing: 0.14em; text-transform: uppercase; }
+  .cta { position: absolute; left: 50%; top: 960px; transform: translateX(-50%);
+         padding: 18px 46px; border-radius: 999px; border: 1.5px solid #5ee6ff;
+         font: 600 26px/1 "Segoe UI", Arial, sans-serif; color: #5ee6ff;
+         letter-spacing: 0.04em; }
+  .grain { position: absolute; inset: 0; opacity: 0.05; pointer-events: none;
+           background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>"); }
+</style>
+<script src="/__skill__/components/timeline.js"></script>
+</head>
+<body>
+<div id="stage">
+  <div class="bg"></div>
+  <div class="ring">
+    <svg viewBox="0 0 420 420">
+      <circle id="ringA" cx="210" cy="210" r="190" fill="none" stroke="#5ee6ff"
+              stroke-width="2" stroke-opacity="0.55" stroke-dasharray="1194" stroke-dashoffset="1194"/>
+      <circle id="ringB" cx="210" cy="210" r="150" fill="none" stroke="#5ee6ff"
+              stroke-width="1" stroke-opacity="0.3" stroke-dasharray="942" stroke-dashoffset="942"/>
+    </svg>
+  </div>
+  <div class="orb" id="orb"></div>
+  <div class="headline" id="headline"><span><i>The future, folded.</i></span></div>
+  <div class="subline" id="subline">NOVA X1 — 2 nm silicon. 40-hour battery. 189 grams.</div>
+  <div class="specs" id="specs">
+    <div class="spec"><b>2 nm</b><span>process</span></div>
+    <div class="spec"><b>40 h</b><span>battery</span></div>
+    <div class="spec"><b>189 g</b><span>weight</span></div>
+  </div>
+  <div class="cta" id="cta">Reserve yours</div>
+  <div class="grain"></div>
+</div>
+<script>
+(function () {
+  const { ease, seg, beats } = C2V.core;
+  const B = beats({ ring: 0.4, headline: 1.2, subline: 2.6, specs: 4.0, cta: 5.6 });
+  const stage = document.getElementById('stage');
+  const ringA = document.getElementById('ringA');
+  const ringB = document.getElementById('ringB');
+  const orb = document.getElementById('orb');
+  const headline = document.getElementById('headline');
+  const subline = document.getElementById('subline');
+  const specs = document.getElementById('specs');
+  const cta = document.getElementById('cta');
+  const specEls = Array.from(document.querySelectorAll('.spec'));
+  window.__seek = (ms) => {
+    const t = ms / 1000;
+    const pRing = ease.outCubic(B.p(t, 'ring', 1.4));
+    ringA.setAttribute('stroke-dashoffset', String(1194 * (1 - pRing)));
+    ringB.setAttribute('stroke-dashoffset', String(942 * (1 - ease.outCubic(B.p(t, 'ring', 1.8)))));
+    const pOrb = ease.outBack(B.p(t, 'ring', 0.9));
+    orb.style.transform = `scale(${0.6 + 0.4 * pOrb})`;
+    orb.style.opacity = String(Math.min(1, pOrb));
+    const pH = ease.outExpo(B.p(t, 'headline', 0.8));
+    headline.querySelector('i').style.transform = `translateY(${(1 - pH) * 110}%)`;
+    subline.style.opacity = String(ease.outCubic(B.p(t, 'subline', 0.6)));
+    subline.style.transform = `translateY(${(1 - ease.outCubic(B.p(t, 'subline', 0.6))) * 16}px)`;
+    specs.style.opacity = String(ease.outCubic(B.p(t, 'specs', 0.5)));
+    specEls.forEach((el, i) => {
+      const p = ease.outCubic(seg(t, 4.0 + i * 0.12, 4.5 + i * 0.12));
+      el.style.opacity = String(p);
+      el.style.transform = `translateY(${(1 - p) * 14}px)`;
+    });
+    const pC = ease.outBack(B.p(t, 'cta', 0.5));
+    cta.style.opacity = String(Math.min(1, pC));
+    cta.style.transform = `translateX(-50%) scale(${0.9 + 0.1 * pC})`;
+    const push = 1 + 0.05 * ease.inOutSine(seg(t, 0, 8));
+    stage.style.transform = `scale(${push})`;
+  };
+  window.__ready = Promise.resolve();
+  window.__seek(0);
+})();
+</script>
+</body>
+</html>
